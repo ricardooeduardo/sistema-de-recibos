@@ -18,11 +18,14 @@ function receiptInput(body) {
     const id = uuid(body.id), employee_id = uuid(body.employee_id);
     if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(body.period || '')) fail('Competência inválida.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(body.received_on || '') || Number.isNaN(Date.parse(body.received_on)) || new Date(body.received_on).toISOString().slice(0,10) !== body.received_on) fail('Data de recebimento inválida.');
-    if (!['participation','benefits'].includes(body.kind)) fail('Tipo de recibo inválido.');
-    if (!Number.isSafeInteger(body.amount_cents) || body.amount_cents <= 0 || body.amount_cents > 99999999999) fail('Informe um valor positivo para o recibo.');
+    if (!['participation','benefits','external'].includes(body.kind)) fail('Tipo de recibo inválido.');
+    const external = body.kind === 'external';
+    if (!external && (!Number.isSafeInteger(body.amount_cents) || body.amount_cents <= 0 || body.amount_cents > 99999999999)) fail('Informe um valor positivo para o recibo.');
+    const extra = external ? {category_id:uuid(body.category_id),document_title:String(body.document_title || '').trim()} : {};
+    if (external && (!extra.document_title || extra.document_title.length > 180)) fail('Informe um título de até 180 caracteres.');
     if (typeof body.pdf !== 'string' || body.pdf.length > 4194304 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.pdf)) fail('PDF inválido ou maior que 3 MB.');
     const pdf = Buffer.from(body.pdf, 'base64');
     if (pdf.length > 3145728 || pdf.subarray(0,5).toString() !== '%PDF-') fail('Envie um arquivo PDF de até 3 MB.');
-    return { id, employee_id, period:body.period, received_on:body.received_on, kind:body.kind, amount_cents:body.amount_cents, pdf };
+    return { id, employee_id, period:body.period, received_on:body.received_on, kind:body.kind, amount_cents:external ? null : body.amount_cents, ...extra, pdf };
 }
 module.exports = { fail, uuid, employeeInput, receiptInput };

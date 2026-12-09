@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import './portal.css';
+import { createExternalDocuments } from './external-documents.js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -14,6 +15,7 @@ const cpfMask = cpf => String(cpf).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2
 let identity = null, employees = [], receipts = [], activeReceipt = null, challenge = null, documentUrl = null, pendingReceipt = null, pendingImport = null;
 let historyMode='sent', calendarMonth=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7), selectedDay=null;
 let receiptRequest = 0, sessionVersion = 0, legacy = [], submitting = false;
+const externalDocuments=createExternalDocuments({db,apiJson,getIdentity:()=>identity,getEmployees:()=>employees});
 function message(id,text,error=false) { const el=$(id); el.textContent=text; el.classList.toggle('hidden',!text); el.classList.toggle('error',error); }
 function requireAdmin() { if(!identity?.admin) throw new Error('Acesso exclusivo da administração.'); }
 async function api(path, options={}) {
@@ -69,6 +71,7 @@ async function init() {
     } catch(e) { identity=null; window.showView('login'); message('login-error',e.message,true); }
 }
 function clearSession() {
+    externalDocuments.clear();
     ++sessionVersion; ++receiptRequest; identity=null; employees=[]; receipts=[]; pendingReceipt=null; pendingImport=null;
     window.replaceEmployees([]); $('portal-list').replaceChildren();
     closeReceipt();
@@ -187,10 +190,10 @@ async function loadReceipts() {
     const request=++receiptRequest;
     $('portal-list').innerHTML='<p class="portal-empty" role="status">Carregando recibos…</p>';
     message('portal-error','');
-    $('receipts-heading').textContent=identity.admin?'Histórico de recibos':'Meus recibos';
+    $('receipts-heading').textContent=identity.admin?'Histórico de documentos':'Meus documentos';
     $('receipts-description').textContent=identity.admin?'Acompanhe os documentos emitidos e as assinaturas da equipe.':'Consulte os documentos de outros meses e assine os recibos pendentes.';
     try {
-        let query=db.from('receipts').select('*, receipt_signatures(*)').order('period',{ascending:false}).order('created_at',{ascending:false});
+        let query=db.from('receipts').select('*, receipt_signatures(*), document_categories(name)').order('period',{ascending:false}).order('created_at',{ascending:false});
         query=query.neq('status','deleted');
         if(!identity.admin) query=query.eq('employee_id',identity.employee.id);
         const month=$('receipt-filter-month').value, status=$('receipt-filter-status').value;
@@ -238,8 +241,9 @@ function renderReceipts() {
     for(const r of receipts.filter(r=>!identity.admin || ((r.status||'sent')===historyMode && (historyMode==='draft' || (selectedDay && new Date(r.sent_at||r.created_at).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})===selectedDay))))) {
         if(identity.admin){const day=historyMode==='draft'?'Rascunhos em espera':new Date(r.sent_at||r.created_at).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});if(!groups.has(day)){const group=document.createElement('details');group.className='portal-day';group.open=true;const title=document.createElement('summary');title.textContent=day;group.append(title);target.append(group);groups.set(day,group);} }
 
-        const card=document.createElement('article'); card.className='portal-receipt';
-        card.innerHTML=`<div><span class="receipt-status ${r.signed_at?'signed':''}">${r.status==='draft'?'Rascunho':r.signed_at?'Assinado':'Pendente de assinatura'}</span><h3>${r.kind==='benefits'?'Benefícios':'Participação nos lucros'} · ${period(r.period)}</h3><p>${escape(r.employee_name)}</p><p>${r.signed_at?'Assinado em '+dateTime(r.signed_at):'Emitido em '+dateTime(r.created_at)}</p></div><div class="portal-receipt-actions"><strong>${money(r.amount_cents)}</strong><button class="portal-button primary">${!r.signed_at && identity.employee?.id===r.employee_id?'Conferir e assinar':'Abrir recibo'}</button></div>`;
+        const external=r.kind==='external';
+        const card=document.createElement('article'); card.className='portal-receipt'+(external?' portal-receipt-external':'');
+        card.innerHTML=`<div>${external?'<span class="external-badge">Documento externo</span> ':''}<span class="receipt-status ${r.signed_at?'signed':''}">${r.status==='draft'?'Rascunho':r.signed_at?'Assinado':'Pendente de assinatura'}</span><h3>${external?escape(r.document_title):r.kind==='benefits'?'Benefícios':'Participação nos lucros'} · ${period(r.period)}</h3>${external?`<p class="external-category-label">${escape(r.document_categories?.name || 'Documento externo')}</p>`:''}<p>${escape(r.employee_name)}</p><p>${r.signed_at?'Assinado em '+dateTime(r.signed_at):'Emitido em '+dateTime(r.created_at)}</p></div><div class="portal-receipt-actions">${external?'':`<strong>${money(r.amount_cents)}</strong>`}<button class="portal-button primary">${!r.signed_at && identity.employee?.id===r.employee_id?'Conferir e assinar':'Abrir documento'}</button></div>`;
         card.querySelector('button').addEventListener('click',()=>openReceipt(r));
         if(identity.admin){
  const info=document.createElement('p');info.textContent=r.status==='draft'?'Rascunho · não enviado':('Enviado: '+dateTime(r.sent_at||r.created_at)+' · '+(r.opened_at?'Aberto em '+dateTime(r.opened_at):'Ainda não aberto')+(r.last_sent_at?' · Último envio: '+dateTime(r.last_sent_at):''));card.append(info);
@@ -250,7 +254,7 @@ function renderReceipts() {
 }
 async function openReceipt(receipt) {
     closeReceipt(); activeReceipt=receipt;
-    $('receipt-dialog-title').textContent=`${period(receipt.period)} · ${money(receipt.amount_cents)}`;
+    $('receipt-dialog-title').textContent=receipt.kind==='external'?receipt.document_title:`${period(receipt.period)} · ${money(receipt.amount_cents)}`;
     $('receipt-dialog').showModal(); message('signature-error','');
     $('signature-form').classList.add('hidden'); $('signature-result').classList.add('hidden');
     $('receipt-download').classList.add('hidden'); message('receipt-document-status','Carregando documento…');
@@ -291,7 +295,7 @@ async function signReceipt(event) {
     try {
         const {data,error}=await db.rpc('sign_receipt',{p_receipt_id:receipt.id,p_token:challenge.token,p_cpf:$('signature-cpf').value,p_consent:$('signature-consent').checked});
         if(error || data?.error) throw new Error(error?.message || data.error);
-        window.showToast('Recibo assinado com sucesso.');
+        window.showToast('Documento assinado com sucesso.');
         await loadReceipts();
         await openReceipt({...receipt,signed_at:data.signed_at});
     } catch(e) { message('signature-error',e.message,true); }
@@ -332,8 +336,10 @@ function migratePerson() {
     select.value=person.job_title;
 }
 window.Portal={init,login,logout,route,refreshEmployees,employeeByName,saveEmployee,setActive,accessLink,copyAccess,issueReceipt,retryReceipt,loadReceipts,closeReceipt,
+    loadExternalDocuments:()=>externalDocuments.load(),
     get identity(){return identity;},get pendingReceipt(){return pendingReceipt;},get configured(){return configured;}};
 document.addEventListener('DOMContentLoaded',()=>{
+    externalDocuments.bind();
     $('password-form').addEventListener('submit',savePassword);
     $('signature-form').addEventListener('submit',signReceipt);
     $('import-form').addEventListener('submit',importReceipt);

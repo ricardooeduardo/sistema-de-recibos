@@ -19,6 +19,7 @@ test('PostgreSQL: isolation and immutable signatures',async t=>{
    create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);`);
   await db.exec(fs.readFileSync('supabase/migrations/202611180001_portal.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/202611230001_receipt_workflow.sql','utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/202612090001_external_documents.sql','utf8'));
   const alice='10000000-0000-0000-0000-000000000001',bob='10000000-0000-0000-0000-000000000002',admin='10000000-0000-0000-0000-000000000003',ea='20000000-0000-0000-0000-000000000001',eb='20000000-0000-0000-0000-000000000002',ra='30000000-0000-0000-0000-000000000001',rb='30000000-0000-0000-0000-000000000002';
   await db.exec(`insert into auth.users values('${alice}'),('${bob}'),('${admin}');insert into public.app_admins values('${admin}');
    insert into public.employees(id,user_id,full_name,cpf,email,job_title) values('${ea}','${alice}','ALICE','12345678900','alice@example.test','CLT'),('${eb}','${bob}','BOB','98765432100','bob@example.test','CLT');
@@ -66,6 +67,24 @@ test('PostgreSQL: isolation and immutable signatures',async t=>{
   await t.test('deactivation removes access; administrator retains all history',async()=>{
    await db.exec('reset role');await db.query('update public.employees set active=false where id=$1',[ea]);await asUser(alice);assert.equal((await db.query('select * from public.receipts')).rows.length,0);
    await asUser(admin);assert.equal((await db.query('select * from public.receipts')).rows.length,2);assert.equal((await db.query('select * from public.receipt_signatures')).rows.length,1);
+  });
+  await t.test('external documents preserve isolation and record the exact document declaration',async()=>{
+   await db.exec('reset role');
+   const external='30000000-0000-0000-0000-000000000003';
+   await db.query(`insert into public.receipts(id,employee_id,employee_name,employee_cpf,job_title,period,received_on,kind,amount_cents,file_path,file_sha256,created_by,category_id,document_title)
+    values($1,$2,'BOB','98765432100','CLT','2026-12-01','2026-12-09','external',null,'external.pdf',repeat('c',64),$3,(select id from public.document_categories where name='Holerite'),'Holerite de dezembro')`,[external,eb,admin]);
+   await asUser(alice);assert.equal((await db.query('select id from public.receipts where id=$1',[external])).rows.length,0);
+   await assert.rejects(db.query('select public.prepare_receipt_signature($1)',[external]),/indisponível/);
+   await asUser(bob);assert.equal((await db.query('select * from public.document_categories')).rows.length,4);
+   await assert.rejects(db.query("insert into public.document_categories(name) values('Outra')"),/permission denied/);
+   const c=await rpc('select public.prepare_receipt_signature($1) as result',[external]);
+   assert.match(c.declaration,/li e conferi este documento/);assert.doesNotMatch(c.declaration,/valor/);
+   const wrong=await rpc('select public.sign_receipt($1,$2,$3,true) as result',[external,c.token,'00000000000']);assert.ok(wrong.error);
+   assert.equal((await db.query('select * from public.receipt_signatures where receipt_id=$1',[external])).rows.length,0);
+   const signed=await rpc('select public.sign_receipt($1,$2,$3,true) as result',[external,c.token,'98765432100']);assert.ok(signed.signed_at);
+   const evidence=(await db.query('select * from public.receipt_signatures where receipt_id=$1',[external])).rows[0];
+   assert.equal(evidence.declaration,c.declaration);assert.equal(evidence.declaration_version,'external-1');assert.equal(evidence.document_sha256,'c'.repeat(64));
+   await assert.rejects(db.query('select public.sign_receipt($1,$2,$3,true)',[external,c.token,'98765432100']),/já foi assinado/);
   });
  }finally{await db.close();}
 });

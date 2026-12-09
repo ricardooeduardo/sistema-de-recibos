@@ -74,3 +74,34 @@ body .portal-dialog-header{background:#f2f5ec;border-bottom:1px solid #dce4df}
 body .office-badge{border-color:#d7e0ce;background:#f0f4e6;color:#4a6028}
 @media(max-width:640px){body .calendar-cell{min-height:46px;font-size:12px}body #view-login h2{font-size:25px}body .receipt-actions>button{width:100%;max-width:none}}
 body .calendar-nav{flex-wrap:wrap}body .calendar-nav input[type=month]{width:240px;min-width:220px;max-width:100%;flex-shrink:0}body .calendar-cell:disabled{color:#8d9891;background:#f5f6f3;border-color:#ecefe8;cursor:default;font-weight:400;opacity:.65}body .calendar-cell:disabled:hover{background:#f5f6f3;border-color:#ecefe8}
+/* External files have a distinct emerald accent, independent of signature status. */
+.external-badge {display:inline-block;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.portal-receipt.portal-receipt-external {background:#ecfdf5;border:1px solid #86d9b2;border-left:5px solid #168459}
+.portal-receipt-external .external-category-label {color:#065f46;font-weight:700}
+.portal-receipt-external .portal-button.primary, #external-send {background:#126a48;color:#fff;border-color:#126a48}
+.external-controls {display:grid;grid-template-columns:1fr 1fr;gap:24px;background:#fff;border:1px solid #dce5e1;border-radius:16px;padding:24px;margin:24px 0}
+.external-controls label,.external-document-card label {display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:14px}
+.external-controls small {font-weight:400;color:#54665d;font-size:12px}
+.external-category-create {display:flex;gap:10px;margin-top:8px}
+.external-category-create input {min-width:0;flex:1}
+.external-dropzone {display:flex;flex-direction:column;align-items:center;gap:12px;padding:32px 20px;border:2px dashed #8abd9e;background:#f2fbf5;border-radius:16px;color:#155537;cursor:pointer;text-align:center}
+.external-dropzone strong {font-size:20px}
+.external-dropzone input {max-width:100%;font-size:14px}
+.external-dropzone small {color:#54665d}
+.external-dropzone.drag-over {background:#d1fae5;border-color:#126a48}
+.external-dropzone:focus-within {outline:3px solid #126a48;outline-offset:3px}
+.external-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.external-actions p {margin-right:auto;color:#52635a}
+.external-queue {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin:24px 0}
+.external-document-card {min-width:0;border:1px solid #b6d9c6;border-top:4px solid #168459;border-radius:12px;background:white;padding:20px;box-shadow:0 4px 18px #153c2410}
+.external-document-card h2 {font-size:16px;font-weight:700;overflow-wrap:anywhere;margin-bottom:16px}
+.external-document-card iframe {width:100%;height:320px;border:1px solid #dce5e1;border-radius:6px;background:#f6f8f7}
+.external-document-card a {display:inline-block;margin:8px 0 14px;color:#126a48;text-decoration:underline;font-size:13px}
+.external-document-card fieldset {display:grid;gap:16px;border:0;padding:0;min-width:0}
+.external-document-card input,.external-document-card select {width:100%;min-width:0}
+.external-controls .input-light,.external-document-card .input-light {padding:11px 12px;min-height:44px;border:1px solid #cbdad1;border-radius:8px;background:#fff;color:#173d2c;font:inherit;box-sizing:border-box}
+.external-controls .input-light:focus,.external-document-card .input-light:focus {outline:2px solid #168459;outline-offset:2px}
+.external-document-card fieldset:disabled {opacity:.7}
+.external-item-status {margin:18px 0;font-size:13px;color:#155537;overflow-wrap:anywhere}
+.external-actions button:disabled {opacity:.5;cursor:not-allowed}
+@media(max-width:700px){.external-controls{grid-template-columns:1fr;padding:18px}.external-category-create{flex-direction:column}.external-actions .portal-button{width:100%}.external-document-card iframe{height:260px}}

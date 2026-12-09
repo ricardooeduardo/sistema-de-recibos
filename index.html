@@ -261,7 +261,8 @@
  <button class="brand" onclick="showView('home')"><span><strong>Rocha Cerqueira</strong><small>SOCIEDADE DE ADVOGADOS</small></span></button>
  <div class="sidebar-caption">ÁREA DE GESTÃO</div>
  <div id="nav-actions" class="sidebar-links">
- <button data-view="receipts" onclick="showView('receipts')"><span>Histórico de recibos</span></button>
+ <button data-view="receipts" onclick="showView('receipts')"><span>Histórico de documentos</span></button>
+ <button data-admin-only data-view="documents" onclick="showView('documents')"><span>Documentos externos</span></button>
  <button data-admin-only data-view="home" onclick="showView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg><span>Visão geral</span></button>
  <button data-admin-only data-view="participation" onclick="showView('participation')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Participação nos lucros</span></button>
  <button data-admin-only data-view="benefits" onclick="showView('benefits')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM8 12l3 3 5-6"/></svg><span>Benefícios</span></button>
@@ -482,6 +483,17 @@
             <form id="password-form"><label for="new-password">Nova senha (mínimo de 6 caracteres)</label><input class="input-light" id="new-password" type="password" autocomplete="new-password" minlength="6" required>
             <label for="confirm-password">Confirme a senha</label><input class="input-light" id="confirm-password" type="password" autocomplete="new-password" minlength="6" required>
             <p id="password-error" role="alert" class="portal-message error hidden"></p><button class="portal-button primary" id="password-submit">Salvar senha e acessar</button></form>
+        </section>
+        <section id="view-documents" class="hidden">
+            <header class="page-heading"><div><span class="external-badge">DOCUMENTOS EXTERNOS</span><h1>Cadastrar documentos</h1><p>Anexe os arquivos, vincule cada um ao colaborador e cadastre para enviar à assinatura.</p></div></header>
+            <div class="external-controls">
+                <label>Categoria do lote<select id="external-category" class="input-light"><option value="">Selecione…</option></select><small>Aplicada aos arquivos novos e, ao alterar, aos arquivos ainda não enviados.</small></label>
+                <div><label for="external-new-category">Nova categoria</label><div class="external-category-create"><input id="external-new-category" class="input-light" maxlength="80" placeholder="Nome da categoria"><button id="external-add-category" type="button" class="portal-button">Cadastrar categoria</button></div></div>
+            </div>
+            <label id="external-dropzone" class="external-dropzone" for="external-files"><strong>Arraste seus documentos aqui</strong><span>ou selecione vários arquivos de uma vez</span><input id="external-files" type="file" accept=".pdf,application/pdf" multiple><small>PDF · até 3 MB por arquivo · até 50 arquivos por lote</small></label>
+            <div class="external-actions"><p id="external-count" role="status">Nenhum documento selecionado</p><button id="external-clear" type="button" class="portal-button" disabled>Limpar lista</button><button id="external-send" type="button" class="portal-button primary" disabled>Cadastrar e enviar para assinatura</button></div>
+            <p id="external-message" class="portal-message" role="status"></p>
+            <div id="external-queue" class="external-queue"></div>
         </section>
         <section id="view-receipts" class="hidden">
             <header class="page-heading"><div><span class="eyebrow">PORTAL DO COLABORADOR</span><h1 id="receipts-heading">Meus recibos</h1><p id="receipts-description">Histórico e documentos pendentes de assinatura.</p></div></header>
@@ -1046,6 +1058,7 @@
             }
 
             document.getElementById('view-receipts').classList.add('hidden');
+            document.getElementById('view-documents').classList.add('hidden');
             document.getElementById('view-password').classList.add('hidden');
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('view-home').classList.add('hidden');
@@ -1072,6 +1085,10 @@
                 document.getElementById('view-receipts').classList.remove('hidden');
                 if (window.location.pathname !== '/recibos') window.history.pushState({}, '', '/recibos');
                 window.Portal.loadReceipts();
+            } else if (viewId === 'documents') {
+                document.getElementById('navbar').classList.remove('hidden');
+                document.getElementById('view-documents').classList.remove('hidden');
+                window.Portal.loadExternalDocuments();
             } else if (viewId === 'home') {
                 document.getElementById('navbar').classList.remove('hidden');
                 document.getElementById('view-home').classList.remove('hidden');
@@ -1103,7 +1120,7 @@
                     btnGen.className = 'w-full sm:w-auto flex-1 max-w-md btn-emerald rounded-2xl py-4 px-6 font-extrabold text-base flex items-center justify-center gap-3 cursor-pointer';
                 }
             }
-            if (sessionActive && role === 'admin' && ['home','admin','benefits','participation'].includes(viewId) && window.location.pathname === '/recibos') window.history.pushState({}, '', '/');
+            if (sessionActive && role === 'admin' && ['home','admin','benefits','participation','documents'].includes(viewId) && window.location.pathname === '/recibos') window.history.pushState({}, '', '/');
             document.body.classList.toggle('session-active', !['login','password'].includes(viewId));
             window.scrollTo({ top: 0, behavior: 'instant' });
             document.querySelectorAll('[data-view]').forEach(button => {
