@@ -105,3 +105,33 @@ body .calendar-nav{flex-wrap:wrap}body .calendar-nav input[type=month]{width:240
 .external-item-status {margin:18px 0;font-size:13px;color:#155537;overflow-wrap:anywhere}
 .external-actions button:disabled {opacity:.5;cursor:not-allowed}
 @media(max-width:700px){.external-controls{grid-template-columns:1fr;padding:18px}.external-category-create{flex-direction:column}.external-actions .portal-button{width:100%}.external-document-card iframe{height:260px}}
+
+/* Collaborators: Regime, Location Hub & Benefits */
+.admin-subtabs{display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.admin-subtab{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);transition:all .15s}
+.admin-subtab:hover{border-color:#92ab43;color:var(--ink)}
+.admin-subtab.is-active{background:#0b3039;color:#fff;border-color:#0b3039}
+.admin-subtab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:800;background:#eef3df;color:#354c16}
+.admin-subtab.is-active .admin-subtab-badge{background:#a6bf4b;color:#0b3039}
+.regime-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border:1px solid transparent}
+.regime-presencial{background:#e0f2fe;color:#075985;border-color:#bae6fd}
+.regime-hibrido{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.regime-remoto{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+.regime-unset{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+.weekday-pills{display:flex;flex-wrap:wrap;gap:6px}
+.weekday-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#f8faf8;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;user-select:none}
+.weekday-pill input{margin:0;accent-color:#0b3039}
+.weekday-pill:has(input:checked){background:#eaf1d7;border-color:#8da63c;color:#0b3039}
+.benefit-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;background:#f4f7ef;border:1px solid #d9e3ca;color:#274018;font-size:11px;font-weight:700;white-space:nowrap}
+.location-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.location-summary-card{text-align:left;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);transition:all .15s;display:flex;flex-direction:column;gap:6px}
+.location-summary-card:hover{border-color:#92ab43;background:#fafcf5}
+.location-summary-card.is-selected{border-color:#0b3039;background:#f0f4e8;box-shadow:inset 0 0 0 1px #0b3039}
+.location-summary-card span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.location-summary-card strong{font-size:26px;font-weight:800;color:var(--ink);line-height:1.1}
+.location-summary-card small{font-size:11px;color:#52635a}
+.relocation-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;font-size:11px;font-weight:700}
+.modal-section{padding:16px;border:1px solid #e2e8e0;border-radius:14px;background:#fbfcfa}
+.modal-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#4a6028;margin-bottom:12px}
+.other-benefit-row{display:grid;grid-template-columns:1fr 140px auto;gap:8px;align-items:center}
+@media(max-width:640px){.other-benefit-row{grid-template-columns:1fr 1fr auto}}

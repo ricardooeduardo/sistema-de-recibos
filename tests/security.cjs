@@ -2,9 +2,35 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {PGlite}=require('@electric-sql/pglite');
-const {employeeInput,receiptInput}=require('../server/validation.cjs');
+const {employeeInput,relocationInput,receiptInput}=require('../server/validation.cjs');
 test('server validates receipt input and normalizes employee identity',()=>{
  assert.equal(employeeInput({full_name:' teste pessoa ',email:'TESTE@EXAMPLE.COM',cpf:'123.456.789-00',job_title:'CLT'}).email,'teste@example.com');
+ const fullEmployee=employeeInput({
+  full_name:' Maria Silva ',email:'maria@example.com',cpf:'123.456.789-00',job_title:'Híbrido',
+  work_regime:'hibrido',home_days:2,office_days:3,office_weekdays:['qua','seg','ter'],
+  home_city:' Pedro Leopoldo ',base_office:' Belo Horizonte ',
+  vr_cents:80000,vt_cents:35000,bolsa_auxilio_cents:150000,
+  other_benefits:[{name:' Auxílio Home Office ',amount_cents:20000}]
+ });
+ assert.equal(fullEmployee.work_regime,'hibrido');
+ assert.deepEqual(fullEmployee.office_weekdays,['seg','ter','qua']);
+ assert.equal(fullEmployee.home_city,'Pedro Leopoldo');
+ assert.equal(fullEmployee.base_office,'Belo Horizonte');
+ assert.equal(fullEmployee.vr_cents,80000);
+ assert.equal(fullEmployee.other_benefits[0].name,'Auxílio Home Office');
+ for(const bad of [
+  {work_regime:'autonomo'},
+  {work_regime:'remoto',office_days:1},
+  {work_regime:'presencial',home_days:1},
+  {office_days:3,office_weekdays:['ter']},
+  {home_days:4,office_days:4},
+  {office_weekdays:['feriado']},
+  {vr_cents:-10},
+  {other_benefits:[{name:'',amount_cents:100}]}
+ ])assert.throws(()=>employeeInput({full_name:'Teste',email:'t@example.com',cpf:'12345678900',job_title:'CLT',...bad}));
+ assert.equal(relocationInput({employee_id:'22222222-2222-4222-8222-222222222222',relocation_date:'2026-12-15',original_office:'Pedro Leopoldo',target_location:'Belo Horizonte',reason:'Reunião'}).target_location,'Belo Horizonte');
+ assert.throws(()=>relocationInput({employee_id:'22222222-2222-4222-8222-222222222222',relocation_date:'2026-02-30',target_location:'Belo Horizonte'}));
+ assert.throws(()=>relocationInput({employee_id:'22222222-2222-4222-8222-222222222222',relocation_date:'2026-12-15',target_location:''}));
  const valid={id:'11111111-1111-4111-8111-111111111111',employee_id:'22222222-2222-4222-8222-222222222222',period:'2026-11-01',received_on:'2026-11-18',kind:'benefits',amount_cents:100,pdf:Buffer.from('%PDF-1.7\n').toString('base64')};
  assert.equal(receiptInput(valid).amount_cents,100);
  for(const change of [{period:'2026-13-01'},{received_on:'2026-02-30'},{amount_cents:-1},{amount_cents:1.5},{kind:'admin'},{pdf:'<script>'},{employee_id:'other-user'}])assert.throws(()=>receiptInput({...valid,...change}));
@@ -20,6 +46,7 @@ test('PostgreSQL: isolation and immutable signatures',async t=>{
   await db.exec(fs.readFileSync('supabase/migrations/202611180001_portal.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/202611230001_receipt_workflow.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/202612090001_external_documents.sql','utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/202612140001_employee_location_benefits.sql','utf8'));
   const alice='10000000-0000-0000-0000-000000000001',bob='10000000-0000-0000-0000-000000000002',admin='10000000-0000-0000-0000-000000000003',ea='20000000-0000-0000-0000-000000000001',eb='20000000-0000-0000-0000-000000000002',ra='30000000-0000-0000-0000-000000000001',rb='30000000-0000-0000-0000-000000000002';
   await db.exec(`insert into auth.users values('${alice}'),('${bob}'),('${admin}');insert into public.app_admins values('${admin}');
    insert into public.employees(id,user_id,full_name,cpf,email,job_title) values('${ea}','${alice}','ALICE','12345678900','alice@example.test','CLT'),('${eb}','${bob}','BOB','98765432100','bob@example.test','CLT');
@@ -85,6 +112,20 @@ test('PostgreSQL: isolation and immutable signatures',async t=>{
    const evidence=(await db.query('select * from public.receipt_signatures where receipt_id=$1',[external])).rows[0];
    assert.equal(evidence.declaration,c.declaration);assert.equal(evidence.declaration_version,'external-1');assert.equal(evidence.document_sha256,'c'.repeat(64));
    await assert.rejects(db.query('select public.sign_receipt($1,$2,$3,true)',[external,c.token,'98765432100']),/já foi assinado/);
+  });
+  await t.test('employee location, benefits constraints, and relocation RLS',async()=>{
+   await db.exec('reset role');
+   await db.query("update public.employees set active=true, work_regime='hibrido', home_days=2, office_days=3, office_weekdays=array['seg','ter','qua'], home_city='Pedro Leopoldo', base_office='Pedro Leopoldo', vr_cents=75000, vt_cents=25000, bolsa_auxilio_cents=0, other_benefits='[{\"name\":\"Ajuda Internet\",\"amount_cents\":12000}]'::jsonb where id=$1",[ea]);
+   await assert.rejects(db.query('update public.employees set home_days=5, office_days=3 where id=$1',[ea]),/employees_days_sum_check/);
+   await db.query("insert into public.employee_relocations(employee_id,relocation_date,original_office,target_location,reason,created_by) values($1,'2026-12-15','Pedro Leopoldo','Belo Horizonte','Reunião BH',$2),($3,'2026-12-15','Belo Horizonte','Home Office','Consulta médica',$2)",[ea,admin,eb]);
+   await db.exec('set role anon');
+   await assert.rejects(db.query('select * from public.employee_relocations'),/permission denied/);
+   await asUser(alice);
+   const aliceRelocs=(await db.query('select employee_id,target_location from public.employee_relocations')).rows;
+   assert.equal(aliceRelocs.length,1);assert.equal(aliceRelocs[0].employee_id,ea);assert.equal(aliceRelocs[0].target_location,'Belo Horizonte');
+   await assert.rejects(db.query("insert into public.employee_relocations(employee_id,relocation_date,target_location) values($1,'2026-12-16','Belo Horizonte')",[ea]),/permission denied/);
+   await asUser(admin);
+   assert.equal((await db.query('select * from public.employee_relocations')).rows.length,2);
   });
  }finally{await db.close();}
 });

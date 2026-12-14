@@ -12,7 +12,7 @@ const money = cents => (Number(cents)/100).toLocaleString('pt-BR',{style:'curren
 const dateTime = value => new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',hour12:false}) + ' (Brasília)';
 const period = value => value.slice(0,7).split('-').reverse().join('/');
 const cpfMask = cpf => String(cpf).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
-let identity = null, employees = [], receipts = [], activeReceipt = null, challenge = null, documentUrl = null, pendingReceipt = null, pendingImport = null;
+let identity = null, employees = [], relocations = [], receipts = [], activeReceipt = null, challenge = null, documentUrl = null, pendingReceipt = null, pendingImport = null;
 let historyMode='sent', calendarMonth=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7), selectedDay=null;
 let receiptRequest = 0, sessionVersion = 0, legacy = [], submitting = false;
 const externalDocuments=createExternalDocuments({db,apiJson,getIdentity:()=>identity,getEmployees:()=>employees});
@@ -44,7 +44,7 @@ async function setIdentity(session) {
     identity={id:session.user.id,admin:Boolean(role.data),employee:employee.data};
     $('portal-account-name').textContent=employee.data?.full_name || 'Administração';
     document.querySelectorAll('[data-admin-only]').forEach(el=>el.classList.toggle('hidden',!identity.admin));
-    if(identity.admin) await refreshEmployees();
+    if(identity.admin) await Promise.all([refreshEmployees(), refreshRelocations()]);
 }
 async function init() {
     if(!configured) {
@@ -72,8 +72,8 @@ async function init() {
 }
 function clearSession() {
     externalDocuments.clear();
-    ++sessionVersion; ++receiptRequest; identity=null; employees=[]; receipts=[]; pendingReceipt=null; pendingImport=null;
-    window.replaceEmployees([]); $('portal-list').replaceChildren();
+    ++sessionVersion; ++receiptRequest; identity=null; employees=[]; relocations=[]; receipts=[]; pendingReceipt=null; pendingImport=null;
+    window.replaceEmployees([]); window.replaceRelocations?.([]); $('portal-list').replaceChildren();
     closeReceipt();
     if($('access-dialog').open) $('access-dialog').close();
     $('access-url').value='';
@@ -125,6 +125,31 @@ async function refreshEmployees() {
     importSelect.value=selected;
     const inactive=$('show-inactive')?.checked;
     window.replaceEmployees(data.filter(e=>inactive || e.active));
+}
+async function refreshRelocations() {
+    requireAdmin();
+    const version=sessionVersion;
+    const rows=[];
+    for(let offset=0;;offset+=200) {
+        const {data,error}=await db.from('employee_relocations').select('*').order('relocation_date',{ascending:false}).order('id').range(offset,offset+199);
+        if(error) throw new Error('Não foi possível carregar as realocações. Tente novamente.');
+        rows.push(...data);
+        if(data.length<200) break;
+    }
+    if(version!==sessionVersion || !identity?.admin) return;
+    relocations = rows;
+    window.replaceRelocations?.(relocations);
+}
+async function saveRelocation(values) {
+    requireAdmin();
+    const result = await apiJson('relocations', values, 'POST');
+    await refreshRelocations();
+    return result.relocation;
+}
+async function deleteRelocation(id) {
+    requireAdmin();
+    await apiJson('relocations', { id }, 'DELETE');
+    await refreshRelocations();
 }
 function employeeByName(name) { return employees.find(e=>e.full_name===name); }
 async function saveEmployee(values,id) {
@@ -335,9 +360,9 @@ function migratePerson() {
     if(!Array.from(select.options).some(o=>o.value===person.job_title)) select.add(new Option(person.job_title,person.job_title));
     select.value=person.job_title;
 }
-window.Portal={init,login,logout,route,refreshEmployees,employeeByName,saveEmployee,setActive,accessLink,copyAccess,issueReceipt,retryReceipt,loadReceipts,closeReceipt,
+window.Portal={init,login,logout,route,refreshEmployees,refreshRelocations,employeeByName,saveEmployee,saveRelocation,deleteRelocation,setActive,accessLink,copyAccess,issueReceipt,retryReceipt,loadReceipts,closeReceipt,
     loadExternalDocuments:()=>externalDocuments.load(),
-    get identity(){return identity;},get pendingReceipt(){return pendingReceipt;},get configured(){return configured;}};
+    get identity(){return identity;},get employees(){return employees;},get relocations(){return relocations;},get pendingReceipt(){return pendingReceipt;},get configured(){return configured;}};
 document.addEventListener('DOMContentLoaded',()=>{
     externalDocuments.bind();
     $('password-form').addEventListener('submit',savePassword);

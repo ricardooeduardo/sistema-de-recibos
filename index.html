@@ -375,7 +375,14 @@
                             </p>
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" onclick="openRelocationModal()" class="portal-button font-extrabold rounded-2xl px-4 py-3 text-xs flex items-center gap-2 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span>Realocar Colaborador</span>
+                            </button>
                             <button onclick="openAddColaboradorModal()" class="btn-blue font-extrabold rounded-2xl px-5 py-3.5 text-sm flex items-center gap-2 shadow-lg cursor-pointer">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
@@ -386,12 +393,25 @@
                     </div>
                 </div>
 
+                <!-- Sub-navigation inside Colaboradores -->
+                <div class="admin-subtabs" role="tablist" aria-label="Visões de colaboradores">
+                    <button id="admin-tab-team" type="button" role="tab" aria-selected="true" onclick="setAdminTab('team')" class="admin-subtab is-active">
+                        <span>Equipe &amp; Benefícios</span>
+                        <span id="admin-tab-team-count" class="admin-subtab-badge">0</span>
+                    </button>
+                    <button id="admin-tab-location" type="button" role="tab" aria-selected="false" onclick="setAdminTab('location')" class="admin-subtab">
+                        <span>Central de Localização &amp; Realocações</span>
+                        <span id="admin-tab-relocation-count" class="admin-subtab-badge">0</span>
+                    </button>
+                </div>
+
                 <!-- Quick Stats Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="glass-card-light p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
                         <div>
                             <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Registrado</p>
                             <h3 id="stat-total-colaboradores" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                            <p class="text-[11px] text-slate-500 mt-1">Sócios/Assoc.: <strong id="stat-socios">0</strong> · CLT/Est.: <strong id="stat-clt-estagiarios">0</strong></p>
                         </div>
                         <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center font-bold">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -402,77 +422,199 @@
 
                     <div class="glass-card-light p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sócios & Associados</p>
-                            <h3 id="stat-socios" class="text-2xl font-black text-blue-700 mt-1">0</h3>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Regimes de Trabalho</p>
+                            <h3 id="stat-regimes-total" class="text-2xl font-black text-blue-700 mt-1">0 / 0 / 0</h3>
+                            <p id="stat-regimes-detail" class="text-[11px] text-slate-500 mt-1">Presencial · Híbrido · Remoto</p>
                         </div>
                         <div class="w-12 h-12 bg-blue-50 text-blue-700 rounded-xl flex items-center justify-center font-bold">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                             </svg>
                         </div>
                     </div>
 
                     <div class="glass-card-light p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">CLT & Estagiários</p>
-                            <h3 id="stat-clt-estagiarios" class="text-2xl font-black text-emerald-700 mt-1">0</h3>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Benefícios Mensais</p>
+                            <h3 id="stat-benefits-total" class="text-2xl font-black text-emerald-700 mt-1">R$ 0,00</h3>
+                            <p id="stat-benefits-detail" class="text-[11px] text-slate-500 mt-1">VR, VT, Bolsa Auxílio e outros</p>
                         </div>
                         <div class="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center font-bold">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
                         </div>
                     </div>
                 </div>
 
-                <label class="text-sm text-slate-600"><input id="show-inactive" type="checkbox"> Mostrar também colaboradores inativos</label>
-                <details class="portal-import"><summary>Migrar cadastros da versão anterior</summary><p>Os cadastros antigos precisam de e-mail para criar o acesso individual. Os dados originais serão mantidos.</p>
-                <button type="button" class="portal-button" id="legacy-local">Ler cadastros deste navegador</button><label>Ou selecione o backup JSON<input id="legacy-file" type="file" accept="application/json,.json"></label>
-                <p id="legacy-message" class="portal-message hidden" role="status"></p><select id="legacy-person" class="input-light"><option value="">Selecione um cadastro…</option></select><button type="button" id="legacy-import" class="portal-button">Completar cadastro</button></details>
-                <!-- Table Card -->
-                <div class="glass-card-light rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
-                    <!-- Table Header Controls -->
-                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
-                        <div class="relative flex-1 max-w-md">
-                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                <!-- PANEL 1: TEAM & BENEFITS -->
+                <div id="admin-panel-team" class="space-y-6">
+                    <label class="text-sm text-slate-600"><input id="show-inactive" type="checkbox"> Mostrar também colaboradores inativos</label>
+                    <details class="portal-import"><summary>Migrar cadastros da versão anterior</summary><p>Os cadastros antigos precisam de e-mail para criar o acesso individual. Os dados originais serão mantidos.</p>
+                    <button type="button" class="portal-button" id="legacy-local">Ler cadastros deste navegador</button><label>Ou selecione o backup JSON<input id="legacy-file" type="file" accept="application/json,.json"></label>
+                    <p id="legacy-message" class="portal-message hidden" role="status"></p><select id="legacy-person" class="input-light"><option value="">Selecione um cadastro…</option></select><button type="button" id="legacy-import" class="portal-button">Completar cadastro</button></details>
+
+                    <!-- Table Card -->
+                    <div class="glass-card-light rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
+                        <!-- Table Header Controls -->
+                        <div class="p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50/50">
+                            <div class="flex flex-col sm:flex-row flex-1 gap-3">
+                                <div class="relative flex-1 max-w-md">
+                                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <input type="text" id="admin-search-input" oninput="renderAdminTable()" placeholder="Buscar por nome, CPF, cidade ou escritório..." class="w-full input-light rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold placeholder-slate-400 outline-none">
+                                </div>
+                                <select id="admin-filter-regime" onchange="renderAdminTable()" class="input-light rounded-xl px-3 py-2 text-xs font-semibold bg-white" aria-label="Filtrar por regime">
+                                    <option value="">Todos os regimes</option>
+                                    <option value="presencial">Presencial</option>
+                                    <option value="hibrido">Híbrido</option>
+                                    <option value="remoto">Remoto</option>
+                                    <option value="__unset__">Sem regime</option>
+                                </select>
+                                <select id="admin-filter-office" onchange="renderAdminTable()" class="input-light rounded-xl px-3 py-2 text-xs font-semibold bg-white" aria-label="Filtrar por escritório">
+                                    <option value="">Todos os escritórios</option>
+                                </select>
+                            </div>
+                            <div class="text-xs font-semibold text-slate-500">
+                                Exibindo <span id="admin-count-display" class="font-extrabold text-slate-800">0</span> colaborador(es)
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse table-light">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3.5 px-5">Colaborador</th>
+                                        <th class="py-3.5 px-4">Regime &amp; Dias</th>
+                                        <th class="py-3.5 px-4">Cidade &amp; Escritório</th>
+                                        <th class="py-3.5 px-4">Benefícios Mensais</th>
+                                        <th class="py-3.5 px-5 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-table-body" class="divide-y divide-slate-100 text-xs font-medium">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="admin-empty-state" class="hidden p-12 text-center">
+                            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
                                 </svg>
                             </div>
-                            <input type="text" id="admin-search-input" oninput="renderAdminTable()" placeholder="Buscar colaborador por nome ou CPF..." class="w-full input-light rounded-xl pl-10 pr-4 py-2.5 text-xs font-semibold placeholder-slate-400 outline-none">
+                            <h4 class="text-base font-extrabold text-slate-800">Nenhum colaborador encontrado</h4>
+                            <p class="text-xs text-slate-500 mt-1">Tente ajustar o termo de busca ou cadastre um novo colaborador.</p>
                         </div>
-                        <div class="text-xs font-semibold text-slate-500">
-                            Exibindo <span id="admin-count-display" class="font-extrabold text-slate-800">0</span> colaborador(es)
+                    </div>
+                </div>
+
+                <!-- PANEL 2: LOCATION HUB & RELOCATIONS -->
+                <div id="admin-panel-location" class="hidden space-y-6">
+                    <!-- Date & Filter Toolbar -->
+                    <div class="glass-card-light rounded-3xl bg-white border border-slate-200/90 p-6 space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                            <div>
+                                <span class="section-eyebrow">CENTRAL DE LOCALIZAÇÃO</span>
+                                <h2 class="text-lg font-extrabold text-slate-900 mt-1">Escala presencial, cidades e realocações</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Consulte a localização prevista pela escala e registre trocas por data, como de Pedro Leopoldo para Belo Horizonte. A central não registra ponto nem confirma presença automaticamente.</p>
+                            </div>
+                            <button type="button" onclick="openRelocationModal()" class="btn-blue px-4 py-2.5 text-xs font-extrabold rounded-xl flex items-center gap-2 shrink-0 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                                </svg>
+                                <span>Registrar Realocação</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                            <div>
+                                <label for="location-date-input" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Data de referência</label>
+                                <input id="location-date-input" type="date" onchange="renderLocationHub()" class="w-full input-light rounded-xl px-3 py-2 text-xs font-bold">
+                                <small id="location-weekday-label" class="block text-[11px] text-slate-500 font-semibold mt-1"></small>
+                            </div>
+                            <div>
+                                <label for="location-filter-office" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Local / Escritório</label>
+                                <select id="location-filter-office" onchange="renderLocationHub()" class="w-full input-light rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                                    <option value="">Todos os locais</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="location-filter-regime" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Regime</label>
+                                <select id="location-filter-regime" onchange="renderLocationHub()" class="w-full input-light rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+                                    <option value="">Todos os regimes</option>
+                                    <option value="presencial">Presencial</option>
+                                    <option value="hibrido">Híbrido</option>
+                                    <option value="remoto">Remoto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="location-search-input" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Buscar colaborador ou cidade</label>
+                                <input id="location-search-input" type="text" oninput="renderLocationHub()" placeholder="Nome ou cidade..." class="w-full input-light rounded-xl px-3 py-2 text-xs font-semibold">
+                            </div>
+                        </div>
+
+                        <!-- Location Distribution Cards -->
+                        <div id="location-summary-cards" class="location-summary-grid pt-2"></div>
+                    </div>
+
+                    <!-- Roster Table for Selected Date -->
+                    <div class="glass-card-light rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <h3 class="text-sm font-extrabold text-slate-900">Localização prevista para a data selecionada</h3>
+                            <span class="text-xs font-semibold text-slate-500">Exibindo <strong id="location-count-display" class="text-slate-900">0</strong> colaborador(es)</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse table-light">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3.5 px-5">Colaborador</th>
+                                        <th class="py-3.5 px-4">Cidade que mora</th>
+                                        <th class="py-3.5 px-4">Regime &amp; Dias</th>
+                                        <th class="py-3.5 px-4">Escritório Padrão</th>
+                                        <th class="py-3.5 px-4">Local na Data</th>
+                                        <th class="py-3.5 px-5 text-right">Realocação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="location-table-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                        <div id="location-empty-state" class="hidden p-10 text-center text-xs text-slate-500">
+                            Nenhum colaborador encontrado para os filtros aplicados.
                         </div>
                     </div>
 
-                    <!-- Table -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse table-light">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                                    <th class="py-3.5 px-6">Colaborador</th>
-                                    <th class="py-3.5 px-6">CPF</th>
-                                    <th class="py-3.5 px-6">Cargo / Vínculo</th>
-                                    <th class="py-3.5 px-6 text-right">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-xs font-medium">
-                                <!-- Rendered dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Empty State -->
-                    <div id="admin-empty-state" class="hidden p-12 text-center">
-                        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
-                            </svg>
+                    <!-- Recorded Relocations List -->
+                    <div class="glass-card-light rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900">Histórico de realocações registradas</h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Alterações pontuais de escritório ou home office por data.</p>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500"><strong id="relocations-history-count" class="text-slate-900">0</strong> registro(s)</span>
                         </div>
-                        <h4 class="text-base font-extrabold text-slate-800">Nenhum colaborador encontrado</h4>
-                        <p class="text-xs text-slate-500 mt-1">Tente ajustar o termo de busca ou cadastre um novo colaborador.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse table-light">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3.5 px-5">Data</th>
+                                        <th class="py-3.5 px-4">Colaborador</th>
+                                        <th class="py-3.5 px-4">Movimentação</th>
+                                        <th class="py-3.5 px-4">Motivo / Observação</th>
+                                        <th class="py-3.5 px-5 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="relocations-history-body" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+                            </table>
+                        </div>
+                        <div id="relocations-history-empty" class="hidden p-8 text-center text-xs text-slate-500">
+                            Nenhuma realocação registrada até o momento.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -597,10 +739,11 @@
                             </div>
                             <div class="flex-grow">
                                 <h4 id="colaborador-card-name" class="font-extrabold text-slate-800 text-sm">Nome do Colaborador</h4>
-                                <div class="flex items-center gap-2 mt-1">
+                                <div class="flex flex-wrap items-center gap-2 mt-1">
                                     <span id="colaborador-card-cargo" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 border border-blue-200">Cargo</span>
                                     <span id="colaborador-card-cpf" class="text-[11px] font-mono font-bold text-slate-500">000.000.000-00</span>
                                 </div>
+                                <p id="colaborador-card-meta" class="text-[11px] text-slate-500 font-medium mt-1.5 hidden"></p>
                             </div>
                             <button onclick="copiarCPF()" type="button" class="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg border border-slate-200 flex items-center gap-1 transition-all cursor-pointer pointer-events-auto">
                                 Copiar CPF
@@ -764,12 +907,17 @@
                                 </table>
                             </div>
 
-                            <button onclick="addRow('beneficios')" class="mt-4 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1.5 transition-colors cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                                </svg>
-                                + Adicionar Item de Benefício
-                            </button>
+                            <div class="mt-4 flex flex-wrap items-center gap-3">
+                                <button onclick="addRow('beneficios')" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1.5 transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    + Adicionar Item de Benefício
+                                </button>
+                                <button id="btn-load-employee-benefits" type="button" onclick="loadRegisteredBenefitsToReceipt()" class="hidden portal-button text-xs font-bold">
+                                    Carregar benefícios cadastrados (VR / VT / Bolsa)
+                                </button>
+                            </div>
                         </section>
                     </div>
 
@@ -890,57 +1038,149 @@
 
     <!-- MODAL: ADD / EDIT COLABORADOR -->
     <div id="modal-colaborador" role="dialog" aria-modal="true" aria-labelledby="modal-colaborador-title" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-        <div class="glass-card-light w-full max-w-lg rounded-3xl p-6 sm:p-8 bg-white shadow-2xl relative overflow-hidden border border-slate-200">
-            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+        <div class="glass-card-light w-full max-w-2xl rounded-3xl p-6 sm:p-8 bg-white shadow-2xl relative overflow-hidden border border-slate-200">
+            <div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-100">
                 <div>
                     <h3 id="modal-colaborador-title" class="text-xl font-extrabold text-slate-900">Cadastrar Colaborador</h3>
-                    <p class="text-xs text-slate-500 font-medium">Preencha os campos abaixo para salvar o colaborador.</p>
+                    <p class="text-xs text-slate-500 font-medium">Preencha os dados cadastrais, regime, localização e benefícios mensais.</p>
                 </div>
-                <button onclick="closeColaboradorModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition-colors">
+                <button type="button" onclick="closeColaboradorModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
 
-            <form onsubmit="event.preventDefault(); saveColaboradorSubmit();" class="space-y-4">
+            <form onsubmit="event.preventDefault(); saveColaboradorSubmit();" class="space-y-5">
                 <input type="hidden" id="form-colaborador-original-nome" value="">
 
-                <div>
-                    <label for="form-colaborador-nome" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Nome Completo *</label>
-                    <input type="text" id="form-colaborador-nome" required placeholder="Ex: JOÃO DA SILVA" class="w-full input-light rounded-xl px-4 py-3 text-sm font-semibold uppercase outline-none">
+                <!-- Section 1: Basic Info -->
+                <div class="modal-section space-y-3">
+                    <div class="modal-section-title">1. Dados cadastrais e acesso</div>
+                    <div>
+                        <label for="form-colaborador-nome" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Nome Completo *</label>
+                        <input type="text" id="form-colaborador-nome" required placeholder="Ex: JOÃO DA SILVA" class="w-full input-light rounded-xl px-4 py-2.5 text-sm font-semibold uppercase outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="form-colaborador-email" class="block text-xs font-bold text-slate-700 mb-1.5">E-mail de acesso *</label>
+                            <input id="form-colaborador-email" type="email" required maxlength="254" class="w-full input-light rounded-xl px-4 py-2.5 text-sm" placeholder="nome@empresa.com.br">
+                        </div>
+                        <div>
+                            <label for="form-colaborador-cpf" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">CPF *</label>
+                            <input type="text" id="form-colaborador-cpf" required placeholder="000.000.000-00" oninput="applyCpfMask(this)" maxlength="14" class="w-full input-light rounded-xl px-4 py-2.5 text-sm font-semibold outline-none">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">O cadastro cria uma conta individual. Ao concluir, copie o link para o colaborador definir a senha.</p>
+
+                    <div>
+                        <label for="form-colaborador-cargo" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Cargo / Vínculo</label>
+                        <select id="form-colaborador-cargo" onchange="toggleNovoCargo()" class="w-full input-light rounded-xl px-4 py-2.5 text-sm font-semibold outline-none bg-white">
+                            <option value="Colaborador">Colaborador</option>
+                            <option value="Sócio">Sócio</option>
+                            <option value="Sócia">Sócia</option>
+                            <option value="Associado">Associado</option>
+                            <option value="Associada">Associada</option>
+                            <option value="CLT">CLT</option>
+                            <option value="Estagiário">Estagiário</option>
+                            <option value="Estagiária">Estagiária</option>
+                            <option value="__novo__">+ Adicionar cargo ou vínculo…</option>
+                        </select>
+                    </div>
+
+                    <div id="novo-cargo-container" class="hidden new-role-box">
+                        <label for="novo-cargo" class="block text-sm font-bold text-slate-800 mb-1.5">Novo cargo ou vínculo</label>
+                        <input id="novo-cargo" type="text" maxlength="80" placeholder="Ex.: Consultor jurídico" class="w-full input-light rounded-xl px-4 py-2.5 text-sm">
+                        <p class="text-xs text-slate-500 mt-1.5">A opção ficará disponível na lista ao salvar o colaborador.</p>
+                    </div>
                 </div>
 
-                <div>
-                    <label for="form-colaborador-email" class="block text-xs font-bold text-slate-700 mb-2">E-mail de acesso *</label>
-                    <input id="form-colaborador-email" type="email" required maxlength="254" class="w-full input-light rounded-xl px-4 py-3 text-sm" placeholder="nome@empresa.com.br">
-                    <p class="text-xs text-slate-500 mt-2">O cadastro cria uma conta individual. Ao concluir, copie o link para o colaborador definir a senha.</p>
-                </div>
-                <div>
-                    <label for="form-colaborador-cpf" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">CPF *</label>
-                    <input type="text" id="form-colaborador-cpf" required placeholder="000.000.000-00" oninput="applyCpfMask(this)" maxlength="14" class="w-full input-light rounded-xl px-4 py-3 text-sm font-semibold outline-none">
+                <!-- Section 2: Work Regime & Location -->
+                <div class="modal-section space-y-3">
+                    <div class="modal-section-title">2. Regime de trabalho &amp; localização</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="form-colaborador-regime" class="block text-xs font-bold text-slate-700 mb-1.5">Regime de trabalho</label>
+                            <select id="form-colaborador-regime" onchange="onWorkRegimeChange()" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold bg-white">
+                                <option value="">Não informado</option>
+                                <option value="presencial">Presencial</option>
+                                <option value="hibrido">Híbrido</option>
+                                <option value="remoto">Remoto</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="form-colaborador-office-days" class="block text-xs font-bold text-slate-700 mb-1.5">Dias no escritório / sem.</label>
+                            <input id="form-colaborador-office-days" type="number" min="0" max="7" placeholder="0" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="form-colaborador-home-days" class="block text-xs font-bold text-slate-700 mb-1.5">Dias em casa / sem.</label>
+                            <input id="form-colaborador-home-days" type="number" min="0" max="7" placeholder="0" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-bold text-slate-700 mb-1.5">Dias fixos presenciais na semana (opcional)</span>
+                        <div class="weekday-pills">
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="seg"> Seg</label>
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="ter"> Ter</label>
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="qua"> Qua</label>
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="qui"> Qui</label>
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="sex"> Sex</label>
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="sab"> Sáb</label>
+                            <label class="weekday-pill"><input type="checkbox" name="form-colaborador-weekday" value="dom"> Dom</label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="form-colaborador-city" class="block text-xs font-bold text-slate-700 mb-1.5">Cidade onde mora</label>
+                            <input id="form-colaborador-city" type="text" maxlength="120" placeholder="Ex: Pedro Leopoldo" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="form-colaborador-office" class="block text-xs font-bold text-slate-700 mb-1.5">Escritório presencial</label>
+                            <select id="form-colaborador-office" onchange="toggleNovoOffice()" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold bg-white">
+                                <option value="">Não se aplica / Não informado</option>
+                                <option value="Pedro Leopoldo">Pedro Leopoldo</option>
+                                <option value="Belo Horizonte">Belo Horizonte</option>
+                                <option value="__novo__">+ Adicionar outro escritório…</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="novo-office-container" class="hidden new-role-box">
+                        <label for="novo-office" class="block text-xs font-bold text-slate-800 mb-1.5">Nome do novo escritório</label>
+                        <input id="novo-office" type="text" maxlength="120" placeholder="Ex.: Lagoa Santa" class="w-full input-light rounded-xl px-3 py-2.5 text-sm">
+                    </div>
                 </div>
 
-                <div>
-                    <label for="form-colaborador-cargo" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Cargo / Vínculo</label>
-                    <select id="form-colaborador-cargo" onchange="toggleNovoCargo()" class="w-full input-light rounded-xl px-4 py-3 text-sm font-semibold outline-none bg-white">
-                        <option value="Colaborador">Colaborador</option>
-                        <option value="Sócio">Sócio</option>
-                        <option value="Sócia">Sócia</option>
-                        <option value="Associado">Associado</option>
-                        <option value="Associada">Associada</option>
-                        <option value="CLT">CLT</option>
-                        <option value="Estagiário">Estagiário</option>
-                        <option value="Estagiária">Estagiária</option>
-                        <option value="__novo__">+ Adicionar cargo ou vínculo…</option>
-                    </select>
+                <!-- Section 3: Benefits (VR, VT, Bolsa Auxilio & others) -->
+                <div class="modal-section space-y-3">
+                    <div class="modal-section-title">3. Benefícios &amp; auxílios mensais</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="form-colaborador-vr" class="block text-xs font-bold text-slate-700 mb-1.5">VR - Vale Refeição (R$)</label>
+                            <input id="form-colaborador-vr" type="number" step="0.01" min="0" placeholder="0,00" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="form-colaborador-vt" class="block text-xs font-bold text-slate-700 mb-1.5">VT - Vale Transporte (R$)</label>
+                            <input id="form-colaborador-vt" type="number" step="0.01" min="0" placeholder="0,00" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="form-colaborador-bolsa" class="block text-xs font-bold text-slate-700 mb-1.5">Bolsa Auxílio (R$)</label>
+                            <input id="form-colaborador-bolsa" type="number" step="0.01" min="0" placeholder="0,00" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700">Valores semelhantes / outros auxílios</span>
+                            <button type="button" onclick="addOtherBenefitRow()" class="portal-button text-xs font-bold px-3 py-1.5">+ Adicionar outro valor</button>
+                        </div>
+                        <div id="form-other-benefits-list" class="space-y-2"></div>
+                    </div>
                 </div>
 
-                <div id="novo-cargo-container" class="hidden new-role-box">
-                    <label for="novo-cargo" class="block text-sm font-bold text-slate-800 mb-2">Novo cargo ou vínculo</label>
-                    <input id="novo-cargo" type="text" maxlength="80" placeholder="Ex.: Consultor jurídico" class="w-full input-light rounded-xl px-4 py-3 text-sm">
-                    <p class="text-xs text-slate-500 mt-2">A opção ficará disponível na lista ao salvar o colaborador.</p>
-                </div>
                 <p id="colaborador-error" role="alert" class="hidden text-sm text-red-700"></p>
                 <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
                     <button type="button" onclick="closeColaboradorModal()" class="px-5 py-3 text-xs font-extrabold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
@@ -948,6 +1188,72 @@
                     </button>
                     <button type="submit" class="btn-blue px-6 py-3 text-xs font-extrabold rounded-xl cursor-pointer">
                         Salvar Colaborador
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: RELOCATE COLABORADOR -->
+    <div id="modal-relocation" role="dialog" aria-modal="true" aria-labelledby="modal-relocation-title" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+        <div class="glass-card-light w-full max-w-lg rounded-3xl p-6 sm:p-8 bg-white shadow-2xl relative overflow-hidden border border-slate-200">
+            <div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-100">
+                <div>
+                    <h3 id="modal-relocation-title" class="text-xl font-extrabold text-slate-900">Realocar Colaborador</h3>
+                    <p class="text-xs text-slate-500 font-medium">Registre uma alteração pontual de escritório ou home office em uma data.</p>
+                </div>
+                <button type="button" onclick="closeRelocationModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); saveRelocationSubmit();" class="space-y-4">
+                <div>
+                    <label for="relocation-employee-id" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Colaborador *</label>
+                    <select id="relocation-employee-id" required onchange="onRelocationEmployeeChange()" class="w-full input-light rounded-xl px-4 py-2.5 text-sm font-semibold bg-white"></select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="relocation-date" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Data *</label>
+                        <input id="relocation-date" type="date" required oninput="updateRelocationWeekdayLabel()" class="w-full input-light rounded-xl px-3 py-2.5 text-sm font-semibold">
+                        <small id="relocation-date-weekday" class="block text-[11px] text-slate-500 font-semibold mt-1"></small>
+                    </div>
+                    <div>
+                        <label for="relocation-original-office" class="block text-xs font-bold text-slate-700 mb-1.5">Escritório habitual</label>
+                        <input id="relocation-original-office" type="text" readonly class="w-full bg-slate-100 border border-slate-200 text-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="relocation-target" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Local / escritório nesta data *</label>
+                    <select id="relocation-target" required onchange="toggleNovoRelocationTarget()" class="w-full input-light rounded-xl px-4 py-2.5 text-sm font-semibold bg-white">
+                        <option value="Belo Horizonte">Belo Horizonte</option>
+                        <option value="Pedro Leopoldo">Pedro Leopoldo</option>
+                        <option value="Home Office">Home Office</option>
+                        <option value="__novo__">+ Outro local…</option>
+                    </select>
+                </div>
+
+                <div id="novo-relocation-target-container" class="hidden new-role-box">
+                    <label for="novo-relocation-target" class="block text-xs font-bold text-slate-800 mb-1.5">Informe o novo local</label>
+                    <input id="novo-relocation-target" type="text" maxlength="120" placeholder="Ex.: Audiência Fórum / Outro escritório" class="w-full input-light rounded-xl px-3 py-2.5 text-sm">
+                </div>
+
+                <div>
+                    <label for="relocation-reason" class="block text-xs font-bold text-slate-700 mb-1.5">Motivo / observação (opcional)</label>
+                    <input id="relocation-reason" type="text" maxlength="240" placeholder="Ex.: Não veio em Pedro Leopoldo na terça, atuou em Belo Horizonte" class="w-full input-light rounded-xl px-4 py-2.5 text-sm">
+                </div>
+
+                <p id="relocation-error" role="alert" class="hidden text-sm text-red-700"></p>
+                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closeRelocationModal()" class="px-5 py-3 text-xs font-extrabold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="relocation-submit-btn" class="btn-blue px-6 py-3 text-xs font-extrabold rounded-xl cursor-pointer">
+                        Salvar Realocação
                     </button>
                 </div>
             </form>
@@ -992,12 +1298,70 @@
         let colaboradores = {};
         let cargos = {};
         let employeeIds = {};
+        let employeeRecords = [];
+        let relocationRecords = [];
+        let currentAdminTab = 'team';
+
+        const REGIME_LABELS = { presencial: 'Presencial', hibrido: 'Híbrido', remoto: 'Remoto' };
+        const WEEKDAY_LABELS = { seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb', dom: 'Dom' };
+        const WEEKDAY_CODES = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+        const WEEKDAY_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+        const DEFAULT_OFFICES = ['Pedro Leopoldo', 'Belo Horizonte'];
+
+        function formatCentsBRL(cents) {
+            return (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        function centsToInput(cents) {
+            const val = Number(cents || 0);
+            return val > 0 ? (val / 100).toFixed(2) : '';
+        }
+        function parseMoneyToCents(raw) {
+            const text = String(raw ?? '').trim().replace(/\s+/g, '');
+            if (!text) return 0;
+            const normalized = text.includes(',') ? text.replace(/\./g, '').replace(',', '.') : text;
+            const num = Number(normalized);
+            if (!Number.isFinite(num) || num < 0) return NaN;
+            return Math.round(num * 100);
+        }
+        function employeeTotalBenefitsCents(emp) {
+            if (!emp) return 0;
+            const extras = Array.isArray(emp.other_benefits) ? emp.other_benefits.reduce((sum, item) => sum + Number(item?.amount_cents || 0), 0) : 0;
+            return Number(emp.vr_cents || 0) + Number(emp.vt_cents || 0) + Number(emp.bolsa_auxilio_cents || 0) + extras;
+        }
+        function todayLocalISO() {
+            try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); }
+            catch (_) { return new Date().toISOString().slice(0, 10); }
+        }
+        function getWeekdayCode(dateStr) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return '';
+            const d = new Date(dateStr + 'T12:00:00');
+            return Number.isNaN(d.getTime()) ? '' : WEEKDAY_CODES[d.getDay()];
+        }
+        function formatDateBRWithWeekday(dateStr) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return '';
+            const d = new Date(dateStr + 'T12:00:00');
+            if (Number.isNaN(d.getTime())) return dateStr;
+            return `${WEEKDAY_FULL[d.getDay()]}, ${dateStr.split('-').reverse().join('/')}`;
+        }
+        function getEmployeeById(id) {
+            return employeeRecords.find(e => e.id === id) || null;
+        }
+        function getEmployeeByName(name) {
+            return employeeRecords.find(e => e.full_name === name) || window.Portal?.employeeByName?.(name) || null;
+        }
         function replaceEmployees(rows) {
-            colaboradores = Object.fromEntries(rows.map(e => [e.full_name, e.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')]));
-            cargos = Object.fromEntries(rows.map(e => [e.full_name, e.job_title]));
-            employeeIds = Object.fromEntries(rows.map(e => [e.full_name, e.id]));
+            employeeRecords = Array.isArray(rows) ? rows : [];
+            colaboradores = Object.fromEntries(employeeRecords.map(e => [e.full_name, e.cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')]));
+            cargos = Object.fromEntries(employeeRecords.map(e => [e.full_name, e.job_title]));
+            employeeIds = Object.fromEntries(employeeRecords.map(e => [e.full_name, e.id]));
             populateColaboradoresSelect();
             renderAdminTable();
+            renderLocationHub();
+        }
+        function replaceRelocations(rows) {
+            relocationRecords = Array.isArray(rows) ? rows : [];
+            renderAdminTable();
+            renderLocationHub();
         }
         const atuacoes = [
             "Captação", "Participação", "Liderança", "Responsável Geral", 
@@ -1009,7 +1373,7 @@
         ];
 
         const listaBeneficios = [
-            "Vale Transporte", "Vale Alimentação", "Auxílio Home Office", "Ajuda Internet", "Combustível"
+            "Vale Refeição (VR)", "Vale Transporte", "Bolsa Auxílio", "Vale Alimentação", "Auxílio Home Office", "Ajuda Internet", "Combustível"
         ];
 
         const anosAnteriores = [
@@ -1096,6 +1460,7 @@
                 document.getElementById('navbar').classList.remove('hidden');
                 document.getElementById('view-admin').classList.remove('hidden');
                 renderAdminTable();
+                renderLocationHub();
             } else {
                 document.getElementById('navbar').classList.remove('hidden');
                 document.getElementById('module-container').classList.remove('hidden');
@@ -1175,6 +1540,113 @@
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
         }
+        function getOfficeOptions() {
+            let saved = [];
+            try { saved = JSON.parse(localStorage.getItem('rc_office_options') || '[]'); } catch (_) {}
+            if (!Array.isArray(saved)) saved = [];
+            const fromRecords = employeeRecords.map(e => e.base_office).filter(Boolean);
+            return [...new Set([...DEFAULT_OFFICES, ...saved, ...fromRecords])].filter(v => typeof v === 'string' && v.trim() && v !== '__novo__' && v !== 'Home Office');
+        }
+        function populateOffices(selected) {
+            const select = document.getElementById('form-colaborador-office');
+            if (!select) return;
+            select.replaceChildren(new Option('Não se aplica / Não informado', ''));
+            getOfficeOptions().sort((a, b) => a.localeCompare(b, 'pt-BR')).forEach(value => select.add(new Option(value, value)));
+            select.add(new Option('+ Adicionar outro escritório…', '__novo__'));
+            select.value = selected || '';
+            document.getElementById('novo-office').value = '';
+            toggleNovoOffice();
+        }
+        function toggleNovoOffice() {
+            const adding = document.getElementById('form-colaborador-office')?.value === '__novo__';
+            document.getElementById('novo-office-container')?.classList.toggle('hidden', !adding);
+            const input = document.getElementById('novo-office');
+            if (input) {
+                input.required = adding;
+                if (adding) input.focus();
+            }
+        }
+        function onWorkRegimeChange() {
+            const regime = document.getElementById('form-colaborador-regime').value;
+            const officeInput = document.getElementById('form-colaborador-office-days');
+            const homeInput = document.getElementById('form-colaborador-home-days');
+            if (regime === 'presencial') {
+                officeInput.value = '5';
+                homeInput.value = '0';
+                setWeekdayCheckboxes(['seg','ter','qua','qui','sex']);
+            } else if (regime === 'remoto') {
+                officeInput.value = '0';
+                homeInput.value = '5';
+                setWeekdayCheckboxes([]);
+            } else if (regime === 'hibrido') {
+                if ((Number(officeInput.value || 0) === 0 && Number(homeInput.value || 0) === 0) || (Number(officeInput.value) === 5 && Number(homeInput.value) === 0) || (Number(officeInput.value) === 0 && Number(homeInput.value) === 5)) {
+                    officeInput.value = '3';
+                    homeInput.value = '2';
+                }
+            }
+        }
+        function setWeekdayCheckboxes(weekdays) {
+            const active = new Set(Array.isArray(weekdays) ? weekdays : []);
+            document.querySelectorAll('[name="form-colaborador-weekday"]').forEach(cb => {
+                cb.checked = active.has(cb.value);
+            });
+        }
+        function getCheckedWeekdays() {
+            const list = [];
+            document.querySelectorAll('[name="form-colaborador-weekday"]').forEach(cb => {
+                if (cb.checked) list.push(cb.value);
+            });
+            return list;
+        }
+        function addOtherBenefitRow(name = '', amountCents = 0) {
+            const list = document.getElementById('form-other-benefits-list');
+            if (!list || typeof document.createElement !== 'function') return;
+            const row = document.createElement('div');
+            row.className = 'other-benefit-row';
+            row.innerHTML = `
+                <input type="text" maxlength="80" data-benefit-name placeholder="Ex: Auxílio Home Office, Internet, Combustível" class="input-light rounded-xl px-3 py-2 text-xs font-semibold">
+                <input type="number" step="0.01" min="0" data-benefit-amount placeholder="0,00" class="input-light rounded-xl px-3 py-2 text-xs font-semibold">
+                <button type="button" title="Remover item" class="px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 rounded-xl">Remover</button>
+            `;
+            row.querySelector('[data-benefit-name]').value = name || '';
+            row.querySelector('[data-benefit-amount]').value = centsToInput(amountCents);
+            row.querySelector('button').addEventListener('click', () => row.remove());
+            list.appendChild(row);
+        }
+        function renderOtherBenefitsRows(items) {
+            const list = document.getElementById('form-other-benefits-list');
+            if (!list) return;
+            list.replaceChildren();
+            (Array.isArray(items) ? items : []).forEach(item => addOtherBenefitRow(item.name, item.amount_cents));
+        }
+        function readOtherBenefitsRows() {
+            const list = document.getElementById('form-other-benefits-list');
+            if (!list || !list.children) return [];
+            const items = [];
+            for (const row of Array.from(list.children)) {
+                const nameEl = row.querySelector?.('[data-benefit-name]');
+                const amountEl = row.querySelector?.('[data-benefit-amount]');
+                const name = String(nameEl?.value || '').trim().replace(/\s+/g, ' ');
+                const rawAmount = String(amountEl?.value || '').trim();
+                if (!name && !rawAmount) continue;
+                if (!name) throw new Error('Informe o nome de cada benefício adicional.');
+                const cents = parseMoneyToCents(rawAmount);
+                if (Number.isNaN(cents)) throw new Error(`Valor inválido para "${name}".`);
+                items.push({ name, amount_cents: cents });
+            }
+            return items;
+        }
+        function setAdminTab(tab) {
+            currentAdminTab = tab === 'location' ? 'location' : 'team';
+            document.getElementById('admin-panel-team')?.classList.toggle('hidden', currentAdminTab !== 'team');
+            document.getElementById('admin-panel-location')?.classList.toggle('hidden', currentAdminTab !== 'location');
+            document.getElementById('admin-tab-team')?.classList.toggle('is-active', currentAdminTab === 'team');
+            document.getElementById('admin-tab-location')?.classList.toggle('is-active', currentAdminTab === 'location');
+            document.getElementById('admin-tab-team')?.setAttribute('aria-selected', String(currentAdminTab === 'team'));
+            document.getElementById('admin-tab-location')?.setAttribute('aria-selected', String(currentAdminTab === 'location'));
+            if (currentAdminTab === 'location') renderLocationHub();
+        }
+
         function openAddColaboradorModal() {
             document.getElementById('modal-colaborador-title').innerText = 'Cadastrar Colaborador';
             if (!window.Portal?.identity?.admin) return;
@@ -1184,18 +1656,39 @@
             document.getElementById('form-colaborador-nome').value = '';
             document.getElementById('form-colaborador-cpf').value = '';
             populateCargos('Colaborador');
+            document.getElementById('form-colaborador-regime').value = '';
+            document.getElementById('form-colaborador-office-days').value = '';
+            document.getElementById('form-colaborador-home-days').value = '';
+            setWeekdayCheckboxes([]);
+            document.getElementById('form-colaborador-city').value = '';
+            populateOffices('');
+            document.getElementById('form-colaborador-vr').value = '';
+            document.getElementById('form-colaborador-vt').value = '';
+            document.getElementById('form-colaborador-bolsa').value = '';
+            renderOtherBenefitsRows([]);
             document.getElementById('modal-colaborador').classList.remove('hidden');
         }
 
         function openEditColaboradorModal(nome) {
             if (!window.Portal?.identity?.admin) return;
-            document.getElementById('form-colaborador-email').value = window.Portal.employeeByName(nome)?.email || '';
+            const person = getEmployeeByName(nome);
+            document.getElementById('form-colaborador-email').value = person?.email || '';
             document.getElementById('form-colaborador-email').disabled = true;
             document.getElementById('modal-colaborador-title').innerText = 'Editar Colaborador';
             document.getElementById('form-colaborador-original-nome').value = nome;
             document.getElementById('form-colaborador-nome').value = nome;
             document.getElementById('form-colaborador-cpf').value = colaboradores[nome] || '';
             populateCargos(cargos[nome] || 'Colaborador');
+            document.getElementById('form-colaborador-regime').value = person?.work_regime || '';
+            document.getElementById('form-colaborador-office-days').value = person?.office_days ? String(person.office_days) : (person?.work_regime ? '0' : '');
+            document.getElementById('form-colaborador-home-days').value = person?.home_days ? String(person.home_days) : (person?.work_regime ? '0' : '');
+            setWeekdayCheckboxes(person?.office_weekdays || []);
+            document.getElementById('form-colaborador-city').value = person?.home_city || '';
+            populateOffices(person?.base_office || '');
+            document.getElementById('form-colaborador-vr').value = centsToInput(person?.vr_cents);
+            document.getElementById('form-colaborador-vt').value = centsToInput(person?.vt_cents);
+            document.getElementById('form-colaborador-bolsa').value = centsToInput(person?.bolsa_auxilio_cents);
+            renderOtherBenefitsRows(person?.other_benefits || []);
             document.getElementById('modal-colaborador').classList.remove('hidden');
         }
 
@@ -1214,13 +1707,47 @@
             if (cargo === '__novo__') cargo = document.getElementById('novo-cargo').value.trim().replace(/\s+/g, ' ');
             if (!cargo || cargo === '__novo__') return collaboratorError('Informe o cargo ou vínculo.');
             cargo = getCargoOptions().find(value => value.toLocaleLowerCase('pt-BR') === cargo.toLocaleLowerCase('pt-BR')) || cargo;
+
+            const work_regime = document.getElementById('form-colaborador-regime').value || null;
+            const rawOfficeDays = document.getElementById('form-colaborador-office-days').value;
+            const rawHomeDays = document.getElementById('form-colaborador-home-days').value;
+            const office_days = rawOfficeDays === '' ? 0 : Number(rawOfficeDays);
+            const home_days = rawHomeDays === '' ? 0 : Number(rawHomeDays);
+            if (!Number.isInteger(office_days) || office_days < 0 || office_days > 7 || !Number.isInteger(home_days) || home_days < 0 || home_days > 7) {
+                return collaboratorError('Os dias no escritório e em casa devem estar entre 0 e 7.');
+            }
+            if (office_days + home_days > 7) {
+                return collaboratorError('A soma de dias no escritório e em casa não pode ultrapassar 7 dias.');
+            }
+            const office_weekdays = getCheckedWeekdays();
+            const home_city = document.getElementById('form-colaborador-city').value.trim().replace(/\s+/g, ' ') || null;
+            let base_office = document.getElementById('form-colaborador-office').value;
+            if (base_office === '__novo__') base_office = document.getElementById('novo-office').value.trim().replace(/\s+/g, ' ');
+            if (base_office === '__novo__' || !base_office) base_office = null;
+            else base_office = getOfficeOptions().find(v => v.toLocaleLowerCase('pt-BR') === base_office.toLocaleLowerCase('pt-BR')) || base_office;
+
+            const vr_cents = parseMoneyToCents(document.getElementById('form-colaborador-vr').value);
+            const vt_cents = parseMoneyToCents(document.getElementById('form-colaborador-vt').value);
+            const bolsa_auxilio_cents = parseMoneyToCents(document.getElementById('form-colaborador-bolsa').value);
+            if (Number.isNaN(vr_cents) || Number.isNaN(vt_cents) || Number.isNaN(bolsa_auxilio_cents)) {
+                return collaboratorError('Informe valores válidos (maiores ou iguais a zero) para VR, VT e Bolsa Auxílio.');
+            }
+            let other_benefits = [];
+            try { other_benefits = readOtherBenefitsRows(); }
+            catch (error) { return collaboratorError(error.message); }
+
             const selected = document.getElementById('nome').value;
             const id = origNome ? employeeIds[origNome] : undefined;
             const button = document.querySelector('#modal-colaborador button[type="submit"]');
             savingEmployee = true; button.disabled = true;
             try {
-                await window.Portal.saveEmployee({full_name:newNome,cpf,email,job_title:cargo}, id);
+                await window.Portal.saveEmployee({
+                    full_name: newNome, cpf, email, job_title: cargo,
+                    work_regime, home_days, office_days, office_weekdays,
+                    home_city, base_office, vr_cents, vt_cents, bolsa_auxilio_cents, other_benefits
+                }, id);
                 localStorage.setItem('rc_cargo_options', JSON.stringify([...new Set([...getCargoOptions(), cargo])]));
+                if (base_office) localStorage.setItem('rc_office_options', JSON.stringify([...new Set([...getOfficeOptions(), base_office])]));
                 if (selected === origNome) document.getElementById('nome').value = newNome;
                 preencherCPF(); closeColaboradorModal();
                 showToast(origNome ? 'Colaborador atualizado.' : 'Colaborador e acesso individual criados.');
@@ -1252,45 +1779,68 @@
         function renderAdminTable() {
             const searchInput = document.getElementById('admin-search-input');
             const query = searchInput ? searchInput.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
+            const regimeFilter = document.getElementById('admin-filter-regime')?.value || '';
+            const officeFilterSelect = document.getElementById('admin-filter-office');
+            const currentOfficeFilter = officeFilterSelect?.value || '';
+            if (officeFilterSelect) {
+                const offices = getOfficeOptions().sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                officeFilterSelect.replaceChildren(new Option('Todos os escritórios', ''));
+                offices.forEach(o => officeFilterSelect.add(new Option(o, o)));
+                officeFilterSelect.add(new Option('Sem escritório', '__unset__'));
+                officeFilterSelect.value = currentOfficeFilter;
+            }
+            const officeFilter = officeFilterSelect?.value || '';
             const tbody = document.getElementById('admin-table-body');
             const emptyState = document.getElementById('admin-empty-state');
             const countDisplay = document.getElementById('admin-count-display');
 
             if (!tbody) return;
-
             tbody.innerHTML = '';
 
             const allNomes = Object.keys(colaboradores).sort();
-            let totalCount = 0;
-            let sociosCount = 0;
-            let cltCount = 0;
+            let totalCount = 0, sociosCount = 0, cltCount = 0;
+            let presencialCount = 0, hibridoCount = 0, remotoCount = 0, totalBenefitsCents = 0;
 
             allNomes.forEach(nome => {
                 const cargo = cargos[nome] || "Colaborador";
+                const person = getEmployeeByName(nome);
                 totalCount++;
-                if (cargo.includes("Sócio") || cargo.includes("Sócia") || cargo.includes("Associad")) {
-                    sociosCount++;
-                } else {
-                    cltCount++;
-                }
+                if (cargo.includes("Sócio") || cargo.includes("Sócia") || cargo.includes("Associad")) sociosCount++;
+                else cltCount++;
+                if (person?.work_regime === 'presencial') presencialCount++;
+                else if (person?.work_regime === 'hibrido') hibridoCount++;
+                else if (person?.work_regime === 'remoto') remotoCount++;
+                totalBenefitsCents += employeeTotalBenefitsCents(person);
             });
 
             if (document.getElementById('stat-total-colaboradores')) {
                 document.getElementById('stat-total-colaboradores').innerText = totalCount;
                 document.getElementById('stat-socios').innerText = sociosCount;
                 document.getElementById('stat-clt-estagiarios').innerText = cltCount;
+                document.getElementById('stat-regimes-total').innerText = `${presencialCount} / ${hibridoCount} / ${remotoCount}`;
+                document.getElementById('stat-benefits-total').innerText = formatCentsBRL(totalBenefitsCents);
+                document.getElementById('admin-tab-team-count').innerText = totalCount;
+                document.getElementById('admin-tab-relocation-count').innerText = relocationRecords.length;
             }
 
+            const today = todayLocalISO();
             let matchedCount = 0;
 
             allNomes.forEach(nome => {
                 const cpf = colaboradores[nome] || "";
                 const cargo = cargos[nome] || "Colaborador";
+                const person = getEmployeeByName(nome);
 
                 const normNome = nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                 const normCpf = cpf.replace(/\D/g, "");
+                const normCity = (person?.home_city || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                const normOffice = (person?.base_office || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-                if (!query || normNome.includes(query) || normCpf.includes(query) || cpf.includes(query)) {
+                const matchesQuery = !query || normNome.includes(query) || normCpf.includes(query) || cpf.includes(query) || normCity.includes(query) || normOffice.includes(query);
+                const matchesRegime = !regimeFilter || (regimeFilter === '__unset__' ? !person?.work_regime : person?.work_regime === regimeFilter);
+                const matchesOffice = !officeFilter || (officeFilter === '__unset__' ? !person?.base_office : person?.base_office === officeFilter);
+
+                if (matchesQuery && matchesRegime && matchesOffice) {
                     matchedCount++;
                     const tr = document.createElement('tr');
                     tr.className = "hover:bg-slate-50/80 transition-colors";
@@ -1304,42 +1854,74 @@
                     else if (cargo === 'Estagiário' || cargo === 'Estagiária') badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
                     else if (cargo.includes('Associad')) badgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
 
+                    const regime = person?.work_regime || '';
+                    const regimeBadgeClass = regime ? `regime-${regime}` : 'regime-unset';
+                    const regimeLabel = REGIME_LABELS[regime] || 'Não informado';
+                    const officeDays = Number(person?.office_days || 0);
+                    const homeDays = Number(person?.home_days || 0);
+                    const daysSummary = (officeDays || homeDays) ? `${officeDays}d escritório · ${homeDays}d casa` : '';
+                    const weekdaysStr = Array.isArray(person?.office_weekdays) && person.office_weekdays.length
+                        ? person.office_weekdays.map(d => WEEKDAY_LABELS[d] || d).join(', ')
+                        : '';
+
+                    const todayReloc = person ? relocationRecords.find(r => r.employee_id === person.id && r.relocation_date === today) : null;
+
+                    const benefitChips = [];
+                    if (person?.vr_cents) benefitChips.push(`<span class="benefit-chip">VR ${escapeHtml(formatCentsBRL(person.vr_cents))}</span>`);
+                    if (person?.vt_cents) benefitChips.push(`<span class="benefit-chip">VT ${escapeHtml(formatCentsBRL(person.vt_cents))}</span>`);
+                    if (person?.bolsa_auxilio_cents) benefitChips.push(`<span class="benefit-chip">Bolsa ${escapeHtml(formatCentsBRL(person.bolsa_auxilio_cents))}</span>`);
+                    if (Array.isArray(person?.other_benefits)) {
+                        person.other_benefits.forEach(item => {
+                            if (item?.name) benefitChips.push(`<span class="benefit-chip">${escapeHtml(item.name)} ${escapeHtml(formatCentsBRL(item.amount_cents))}</span>`);
+                        });
+                    }
+                    const totalEmpBenefits = employeeTotalBenefitsCents(person);
 
                     tr.innerHTML = `
-                        <td class="py-3.5 px-6">
+                        <td class="py-3.5 px-5">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+                                <div class="w-8 h-8 rounded-full bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center shadow-sm shrink-0">
                                     ${escapeHtml(initials.toUpperCase())}
                                 </div>
-                                <span class="font-bold text-slate-900">${escapeHtml(nome)}</span>
+                                <div>
+                                    <div class="font-bold text-slate-900">${escapeHtml(nome)}</div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeClass}">${escapeHtml(cargo)}</span>
+                                        <span class="font-mono text-[11px] text-slate-500">${escapeHtml(cpf)}</span>
+                                    </div>
+                                </div>
                             </div>
                         </td>
-                        <td class="py-3.5 px-6 font-mono text-slate-600 font-semibold">${escapeHtml(cpf)}</td>
-                        <td class="py-3.5 px-6">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md border ${badgeClass}">
-                                ${escapeHtml(cargo)}
-                            </span>
+                        <td class="py-3.5 px-4">
+                            <span class="regime-badge ${regimeBadgeClass}">${escapeHtml(regimeLabel)}</span>
+                            ${daysSummary ? `<div class="text-[11px] text-slate-600 font-semibold mt-1">${escapeHtml(daysSummary)}</div>` : ''}
+                            ${weekdaysStr ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(weekdaysStr)}</div>` : ''}
                         </td>
-                        <td class="py-3.5 px-6 text-right">
-                            <div class="flex items-center justify-end gap-2">
-                                <button data-action="edit" title="Editar" class="px-3 py-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                    </svg>
+                        <td class="py-3.5 px-4">
+                            <div class="text-xs font-semibold text-slate-800">${person?.home_city ? `Mora em: ${escapeHtml(person.home_city)}` : '<span class="text-slate-400">Cidade não informada</span>'}</div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">${person?.base_office ? `Escritório: <strong>${escapeHtml(person.base_office)}</strong>` : '<span class="text-slate-400">Sem escritório fixo</span>'}</div>
+                            ${todayReloc ? `<div class="mt-1"><span class="relocation-badge">Hoje: ${escapeHtml(todayReloc.target_location)}</span></div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${benefitChips.length ? `<div class="flex flex-wrap gap-1">${benefitChips.join('')}</div><div class="text-[11px] font-bold text-slate-700 mt-1">Total: ${escapeHtml(formatCentsBRL(totalEmpBenefits))}</div>` : '<span class="text-slate-400">—</span>'}
+                        </td>
+                        <td class="py-3.5 px-5 text-right">
+                            <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                <button data-action="edit" title="Editar" class="px-2.5 py-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
                                     Editar
                                 </button>
-                                <button data-action="delete" title="Ativar ou desativar acesso" class="px-3 py-1.5 text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                    </svg>
+                                <button data-action="relocate" title="Realocar colaborador" class="px-2.5 py-1.5 text-xs font-bold text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors cursor-pointer">
+                                    Realocar
+                                </button>
+                                <button data-action="delete" title="Ativar ou desativar acesso" class="px-2.5 py-1.5 text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer">
                                     Acesso
                                 </button>
                             </div>
                         </td>
                     `;
                     tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditColaboradorModal(nome));
+                    tr.querySelector('[data-action="relocate"]').addEventListener('click', () => openRelocationModal(person?.id));
                     tr.querySelector('[data-action="delete"]').addEventListener('click', () => confirmDeleteColaborador(nome));
-                    const person = window.Portal?.employeeByName(nome);
                     if (person) {
                         const access = document.createElement('button');
                         access.type = 'button'; access.className = 'portal-button'; access.textContent = person.active ? 'Gerar acesso' : 'Inativo';
@@ -1353,11 +1935,282 @@
 
             if (countDisplay) countDisplay.innerText = matchedCount;
             if (emptyState) {
-                if (matchedCount === 0) {
-                    emptyState.classList.remove('hidden');
-                } else {
-                    emptyState.classList.add('hidden');
+                if (matchedCount === 0) emptyState.classList.remove('hidden');
+                else emptyState.classList.add('hidden');
+            }
+        }
+
+        /* LOCATION HUB & RELOCATIONS */
+        function computeEffectiveLocation(person, dateStr, relocation) {
+            if (relocation) {
+                return {
+                    location: relocation.target_location,
+                    relocated: true,
+                    from: relocation.original_office || person.base_office || 'Padrão',
+                    reason: relocation.reason || ''
+                };
+            }
+            const weekday = getWeekdayCode(dateStr);
+            const isWeekend = weekday === 'sab' || weekday === 'dom';
+            const weekdays = Array.isArray(person.office_weekdays) ? person.office_weekdays : [];
+            if (person.work_regime === 'remoto') {
+                return { location: isWeekend ? 'Escala a definir' : 'Home Office', relocated: false };
+            }
+            if (weekdays.length > 0) {
+                if (weekdays.includes(weekday)) {
+                    return { location: person.base_office || 'Escritório não informado', relocated: false };
                 }
+                return { location: isWeekend || !person.home_days || Number(person.home_days) + Number(person.office_days) !== 5 ? 'Escala a definir' : 'Home Office', relocated: false };
+            }
+            if (isWeekend) {
+                return { location: 'Folga / Fim de semana', relocated: false };
+            }
+            if (person.work_regime === 'hibrido') {
+                return { location: 'Escala a definir', relocated: false };
+            }
+            if (person.work_regime === 'presencial') {
+                return { location: person.base_office || 'Escritório não informado', relocated: false };
+            }
+            return { location: person.base_office || 'Não informado', relocated: false };
+        }
+
+        function renderLocationHub() {
+            const dateInput = document.getElementById('location-date-input');
+            if (!dateInput || typeof document.createElement !== 'function') return;
+            if (!dateInput.value) dateInput.value = todayLocalISO();
+            const selectedDate = dateInput.value;
+            const weekdayLabel = document.getElementById('location-weekday-label');
+            if (weekdayLabel) weekdayLabel.textContent = formatDateBRWithWeekday(selectedDate);
+
+            const activeEmployees = employeeRecords.filter(e => e.active !== false);
+            const relocsByEmp = new Map();
+            relocationRecords.filter(r => r.relocation_date === selectedDate).forEach(r => relocsByEmp.set(r.employee_id, r));
+
+            const counts = new Map();
+            DEFAULT_OFFICES.forEach(o => counts.set(o, 0));
+            let relocatedCount = 0;
+
+            const rows = activeEmployees.map(person => {
+                const reloc = relocsByEmp.get(person.id) || null;
+                if (reloc) relocatedCount++;
+                const effective = computeEffectiveLocation(person, selectedDate, reloc);
+                counts.set(effective.location, (counts.get(effective.location) || 0) + 1);
+                return { person, reloc, effective };
+            });
+
+            const filterOfficeSelect = document.getElementById('location-filter-office');
+            const prevOffice = filterOfficeSelect?.value || '';
+            if (filterOfficeSelect) {
+                const knownLocs = [...new Set([...DEFAULT_OFFICES, ...counts.keys()])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                filterOfficeSelect.replaceChildren(new Option('Todos os locais', ''));
+                knownLocs.forEach(loc => filterOfficeSelect.add(new Option(loc, loc)));
+                filterOfficeSelect.value = knownLocs.includes(prevOffice) ? prevOffice : '';
+            }
+            const officeFilter = filterOfficeSelect?.value || '';
+            const regimeFilter = document.getElementById('location-filter-regime')?.value || '';
+            const search = (document.getElementById('location-search-input')?.value || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            const summaryContainer = document.getElementById('location-summary-cards');
+            if (summaryContainer) {
+                summaryContainer.replaceChildren();
+                const createCard = (label, value, subtext, filterValue) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'location-summary-card' + (officeFilter === filterValue ? ' is-selected' : '');
+                    btn.innerHTML = `<span>${escapeHtml(label)}</span><strong>${value}</strong><small>${escapeHtml(subtext)}</small>`;
+                    btn.addEventListener('click', () => {
+                        if (filterOfficeSelect) filterOfficeSelect.value = officeFilter === filterValue ? '' : filterValue;
+                        renderLocationHub();
+                    });
+                    summaryContainer.appendChild(btn);
+                };
+                for (const [loc, count] of [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))) {
+                    createCard(loc, count, count === 1 ? '1 colaborador na data' : `${count} colaboradores na data`, loc);
+                }
+                const relocCard = document.createElement('div');
+                relocCard.className = 'location-summary-card';
+                relocCard.innerHTML = `<span>Realocações no dia</span><strong>${relocatedCount}</strong><small>${formatDateBRWithWeekday(selectedDate)}</small>`;
+                summaryContainer.appendChild(relocCard);
+            }
+
+            const tbody = document.getElementById('location-table-body');
+            const emptyState = document.getElementById('location-empty-state');
+            const countDisplay = document.getElementById('location-count-display');
+            if (tbody) {
+                tbody.replaceChildren();
+                const filtered = rows.filter(({ person, effective }) => {
+                    const normName = (person.full_name || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                    const normCity = (person.home_city || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                    if (search && !normName.includes(search) && !normCity.includes(search)) return false;
+                    if (regimeFilter && person.work_regime !== regimeFilter) return false;
+                    if (officeFilter && effective.location !== officeFilter) return false;
+                    return true;
+                });
+                if (countDisplay) countDisplay.textContent = filtered.length;
+                if (emptyState) emptyState.classList.toggle('hidden', filtered.length > 0);
+
+                filtered.forEach(({ person, reloc, effective }) => {
+                    const tr = document.createElement('tr');
+                    const regime = person.work_regime || '';
+                    const regimeLabel = REGIME_LABELS[regime] || 'Não informado';
+                    const daysInfo = (person.office_days || person.home_days) ? `${person.office_days || 0}d escritório / ${person.home_days || 0}d casa` : '';
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-5"><div class="font-bold text-slate-900">${escapeHtml(person.full_name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(person.job_title)}</div></td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-700">${person.home_city ? escapeHtml(person.home_city) : '<span class="text-slate-400">Não informada</span>'}</td>
+                        <td class="py-3.5 px-4"><span class="regime-badge ${regime ? 'regime-' + regime : 'regime-unset'}">${escapeHtml(regimeLabel)}</span>${daysInfo ? `<div class="text-[11px] text-slate-500 mt-1">${escapeHtml(daysInfo)}</div>` : ''}</td>
+                        <td class="py-3.5 px-4 text-slate-700 font-semibold">${person.base_office ? escapeHtml(person.base_office) : '<span class="text-slate-400">—</span>'}</td>
+                        <td class="py-3.5 px-4">
+                            ${effective.relocated
+                                ? `<span class="relocation-badge">Realocado: ${escapeHtml(effective.from)} → ${escapeHtml(effective.location)}</span>${effective.reason ? `<div class="text-[11px] text-slate-500 mt-1">${escapeHtml(effective.reason)}</div>` : ''}`
+                                : `<span class="font-bold text-slate-800">${escapeHtml(effective.location)}</span>`}
+                        </td>
+                        <td class="py-3.5 px-5 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" data-action="relocate" class="px-3 py-1.5 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg cursor-pointer">${reloc ? 'Editar troca' : 'Realocar'}</button>
+                                ${reloc ? '<button type="button" data-action="remove-reloc" class="px-2.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg cursor-pointer">Desfazer</button>' : ''}
+                            </div>
+                        </td>
+                    `;
+                    tr.querySelector('[data-action="relocate"]').addEventListener('click', () => openRelocationModal(person.id, selectedDate, reloc));
+                    if (reloc) tr.querySelector('[data-action="remove-reloc"]').addEventListener('click', () => deleteRelocationItem(reloc.id));
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const histBody = document.getElementById('relocations-history-body');
+            const histEmpty = document.getElementById('relocations-history-empty');
+            const histCount = document.getElementById('relocations-history-count');
+            if (histBody) {
+                histBody.replaceChildren();
+                if (histCount) histCount.textContent = relocationRecords.length;
+                if (histEmpty) histEmpty.classList.toggle('hidden', relocationRecords.length > 0);
+                relocationRecords.forEach(r => {
+                    const person = getEmployeeById(r.employee_id);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-5 font-semibold text-slate-800">${escapeHtml(formatDateBRWithWeekday(r.relocation_date))}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(person?.full_name || 'Colaborador')}</td>
+                        <td class="py-3.5 px-4"><span class="relocation-badge">${escapeHtml(r.original_office || person?.base_office || 'Padrão')} → ${escapeHtml(r.target_location)}</span></td>
+                        <td class="py-3.5 px-4 text-slate-600">${r.reason ? escapeHtml(r.reason) : '<span class="text-slate-400">—</span>'}</td>
+                        <td class="py-3.5 px-5 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" data-action="edit" class="px-2.5 py-1.5 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg cursor-pointer">Editar</button>
+                                <button type="button" data-action="delete" class="px-2.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg cursor-pointer">Excluir</button>
+                            </div>
+                        </td>
+                    `;
+                    tr.querySelector('[data-action="edit"]').addEventListener('click', () => openRelocationModal(r.employee_id, r.relocation_date, r));
+                    tr.querySelector('[data-action="delete"]').addEventListener('click', () => deleteRelocationItem(r.id));
+                    histBody.appendChild(tr);
+                });
+            }
+        }
+
+        function openRelocationModal(employeeId = '', dateStr = '', existing = null) {
+            if (!window.Portal?.identity?.admin) return;
+            existing ||= relocationRecords.find(r => r.employee_id === employeeId && r.relocation_date === (dateStr || document.getElementById('location-date-input')?.value || todayLocalISO())) || null;
+            const select = document.getElementById('relocation-employee-id');
+            const activeEmployees = employeeRecords.filter(e => e.active !== false).sort((a, b) => a.full_name.localeCompare(b.full_name, 'pt-BR'));
+            select.replaceChildren(new Option('Selecione o colaborador…', ''));
+            activeEmployees.forEach(e => select.add(new Option(e.full_name, e.id)));
+            select.value = employeeId || activeEmployees[0]?.id || '';
+
+            const dateInput = document.getElementById('relocation-date');
+            dateInput.value = dateStr || document.getElementById('location-date-input')?.value || todayLocalISO();
+            select.disabled = Boolean(existing);
+            dateInput.disabled = Boolean(existing);
+            updateRelocationWeekdayLabel();
+
+            const targetSelect = document.getElementById('relocation-target');
+            const targetOptions = [...new Set([...DEFAULT_OFFICES, ...getOfficeOptions(), 'Home Office'])];
+            targetSelect.replaceChildren();
+            targetOptions.forEach(loc => targetSelect.add(new Option(loc, loc)));
+            targetSelect.add(new Option('+ Outro local…', '__novo__'));
+
+            if (existing?.target_location) {
+                if (targetOptions.includes(existing.target_location)) {
+                    targetSelect.value = existing.target_location;
+                } else {
+                    targetSelect.value = '__novo__';
+                    document.getElementById('novo-relocation-target').value = existing.target_location;
+                }
+            } else {
+                const person = getEmployeeById(select.value);
+                targetSelect.value = person?.base_office === 'Pedro Leopoldo' ? 'Belo Horizonte' : 'Pedro Leopoldo';
+                document.getElementById('novo-relocation-target').value = '';
+            }
+            toggleNovoRelocationTarget();
+            onRelocationEmployeeChange();
+            document.getElementById('relocation-reason').value = existing?.reason || '';
+            document.getElementById('relocation-error').classList.add('hidden');
+            document.getElementById('modal-relocation').classList.remove('hidden');
+        }
+        function closeRelocationModal() {
+            document.getElementById('modal-relocation').classList.add('hidden');
+        }
+        function onRelocationEmployeeChange() {
+            const person = getEmployeeById(document.getElementById('relocation-employee-id')?.value);
+            document.getElementById('relocation-original-office').value = person?.base_office || (person?.work_regime === 'remoto' ? 'Remoto / Home Office' : 'Não informado');
+        }
+        function updateRelocationWeekdayLabel() {
+            const val = document.getElementById('relocation-date')?.value;
+            const el = document.getElementById('relocation-date-weekday');
+            if (el) el.textContent = val ? formatDateBRWithWeekday(val) : '';
+        }
+        function toggleNovoRelocationTarget() {
+            const adding = document.getElementById('relocation-target')?.value === '__novo__';
+            document.getElementById('novo-relocation-target-container')?.classList.toggle('hidden', !adding);
+            const input = document.getElementById('novo-relocation-target');
+            if (input) {
+                input.required = adding;
+                if (adding) input.focus();
+            }
+        }
+        let savingRelocation = false;
+        async function saveRelocationSubmit() {
+            if (savingRelocation || !window.Portal?.identity?.admin) return;
+            const errEl = document.getElementById('relocation-error');
+            errEl.classList.add('hidden');
+            const employee_id = document.getElementById('relocation-employee-id').value;
+            const relocation_date = document.getElementById('relocation-date').value;
+            const person = getEmployeeById(employee_id);
+            let target_location = document.getElementById('relocation-target').value;
+            if (target_location === '__novo__') target_location = document.getElementById('novo-relocation-target').value.trim().replace(/\s+/g, ' ');
+            const reason = document.getElementById('relocation-reason').value.trim();
+
+            if (!employee_id || !relocation_date || !target_location || target_location === '__novo__') {
+                errEl.textContent = 'Selecione o colaborador, a data e o novo local.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            const btn = document.getElementById('relocation-submit-btn');
+            savingRelocation = true; btn.disabled = true;
+            try {
+                await window.Portal.saveRelocation({
+                    employee_id,
+                    relocation_date,
+                    original_office: person?.base_office || null,
+                    target_location,
+                    reason: reason || null
+                });
+                closeRelocationModal();
+                if (document.getElementById('location-date-input')) document.getElementById('location-date-input').value = relocation_date;
+                setAdminTab('location');
+                showToast('Realocação registrada com sucesso!');
+            } catch (error) {
+                errEl.textContent = error.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                savingRelocation = false; btn.disabled = false;
+            }
+        }
+        async function deleteRelocationItem(id) {
+            if (!id || !window.Portal?.identity?.admin) return;
+            try {
+                await window.Portal.deleteRelocation(id);
+                showToast('Realocação removida.');
+            } catch (error) {
+                showToast(error.message);
             }
         }
 
@@ -1456,10 +2309,63 @@
                     badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200';
                 }
                 
+                const person = getEmployeeByName(nome);
+                const metaEl = document.getElementById('colaborador-card-meta');
+                const loadBtn = document.getElementById('btn-load-employee-benefits');
+                const metaParts = [];
+                if (person?.work_regime) metaParts.push(REGIME_LABELS[person.work_regime] || person.work_regime);
+                if (person?.home_city) metaParts.push(`Mora em ${person.home_city}`);
+                if (person?.base_office) metaParts.push(`Escritório: ${person.base_office}`);
+                const benefitsTotal = employeeTotalBenefitsCents(person);
+                if (benefitsTotal > 0) metaParts.push(`Benefícios cadastrados: ${formatCentsBRL(benefitsTotal)}`);
+                if (metaEl) {
+                    metaEl.textContent = metaParts.join(' · ');
+                    metaEl.classList.toggle('hidden', metaParts.length === 0);
+                }
+                if (loadBtn) loadBtn.classList.toggle('hidden', benefitsTotal <= 0);
                 card.classList.remove('hidden');
             } else {
+                document.getElementById('colaborador-card-meta')?.classList.add('hidden');
+                document.getElementById('btn-load-employee-benefits')?.classList.add('hidden');
                 card.classList.add('hidden');
             }
+        }
+
+        function loadRegisteredBenefitsToReceipt() {
+            const nome = document.getElementById('nome').value;
+            const person = getEmployeeByName(nome);
+            if (!person) return;
+            const items = [];
+            if (person.vr_cents > 0) items.push({ label: 'Vale Refeição (VR)', cents: person.vr_cents });
+            if (person.vt_cents > 0) items.push({ label: 'Vale Transporte', cents: person.vt_cents });
+            if (person.bolsa_auxilio_cents > 0) items.push({ label: 'Bolsa Auxílio', cents: person.bolsa_auxilio_cents });
+            if (Array.isArray(person.other_benefits)) {
+                person.other_benefits.forEach(item => {
+                    if (item?.name && item.amount_cents > 0) items.push({ label: item.name, cents: item.amount_cents });
+                });
+            }
+            if (!items.length) return showToast('Este colaborador não possui benefícios cadastrados.');
+            const tbody = document.getElementById('beneficios-rows');
+            if (!tbody) return;
+            tbody.replaceChildren();
+            items.forEach(item => {
+                addRow('beneficios');
+                const row = tbody.lastElementChild;
+                if (!row) return;
+                const select = row.querySelector('select');
+                const obsInput = row.querySelector('input[type="text"]');
+                const valInput = row.querySelector('.valor-beneficio');
+                if (select) {
+                    if (!Array.from(select.options).some(o => o.value === item.label)) {
+                        select.add(new Option(item.label, item.label));
+                    }
+                    select.value = item.label;
+                }
+                if (obsInput) obsInput.value = 'Cadastro mensal do colaborador';
+                if (valInput) valInput.value = (item.cents / 100).toFixed(2);
+            });
+            calcularTudo();
+            showToast('Benefícios cadastrados preenchidos no recibo!');
         }
 
         function addRow(type) {
