@@ -47,6 +47,8 @@ test('PostgreSQL: isolation and immutable signatures',async t=>{
   await db.exec(fs.readFileSync('supabase/migrations/202611230001_receipt_workflow.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/202612090001_external_documents.sql','utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/202612140001_employee_location_benefits.sql','utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/202612140002_benefit_calculation.sql','utf8'));
+  await db.exec("insert into public.benefit_calendars(city,state,year,holidays) values('teste','MG',2026,'[]')");
   const alice='10000000-0000-0000-0000-000000000001',bob='10000000-0000-0000-0000-000000000002',admin='10000000-0000-0000-0000-000000000003',ea='20000000-0000-0000-0000-000000000001',eb='20000000-0000-0000-0000-000000000002',ra='30000000-0000-0000-0000-000000000001',rb='30000000-0000-0000-0000-000000000002';
   await db.exec(`insert into auth.users values('${alice}'),('${bob}'),('${admin}');insert into public.app_admins values('${admin}');
    insert into public.employees(id,user_id,full_name,cpf,email,job_title) values('${ea}','${alice}','ALICE','12345678900','alice@example.test','CLT'),('${eb}','${bob}','BOB','98765432100','bob@example.test','CLT');
@@ -55,6 +57,14 @@ test('PostgreSQL: isolation and immutable signatures',async t=>{
    ('${rb}','${eb}','BOB','98765432100','CLT','2026-10-01','2026-11-01','benefits',20000,'bob.pdf',repeat('b',64),'${admin}');`);
   const asUser=async id=>db.exec(`reset role;set role authenticated;select set_config('request.jwt.claim.sub','${id}',false);`);
   const rpc=async(sql,args=[]) => (await db.query(sql,args)).rows[0].result;
+  await t.test('calendar access is limited to administrators',async()=>{
+   await asUser(alice);
+   assert.equal((await db.query('select * from public.benefit_calendars')).rows.length,0);
+   await asUser(admin);
+   assert.equal((await db.query('select * from public.benefit_calendars')).rows.length,1);
+   await assert.rejects(db.query('delete from public.benefit_calendars'),/permission denied/);
+   await db.exec('reset role');
+  });
   await t.test('anonymous users cannot read receipts',async()=>{await db.exec('set role anon');await assert.rejects(db.query('select * from public.receipts'),/permission denied/);await db.exec('reset role');});
   await t.test('Alice sees only her records and cannot prepare Bob signature',async()=>{
    await asUser(alice);assert.deepEqual((await db.query('select id from public.receipts')).rows.map(r=>r.id),[ra]);assert.deepEqual((await db.query('select id from public.employees')).rows.map(r=>r.id),[ea]);await assert.rejects(db.query('select public.prepare_receipt_signature($1)',[rb]),/indisponível/);

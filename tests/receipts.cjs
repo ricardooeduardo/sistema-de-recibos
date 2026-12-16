@@ -7,7 +7,7 @@ function setup() {
  const elements=new Map(), storage=new Map(), rows=[];
  const el=id=>{if(!elements.has(id)){const classes=new Set();elements.set(id,{value:'',innerText:'',textContent:'',innerHTML:'',options:[],classList:{add:v=>classes.add(v),remove:v=>classes.delete(v),contains:v=>classes.has(v),toggle:(v,a)=>a?classes.add(v):classes.delete(v)},add(o){this.options.push(o);},replaceChildren(){this.options=[];},focus(){},checkValidity(){return Boolean(this.value);},reportValidity(){}});}return elements.get(id);};
  let downloads=0;const issued=[];
- const portal={identity:{admin:true},loadReceipts(){},employeeByName:n=>rows.find(e=>e.full_name===n),async issueReceipt(p){issued.push(p);},async saveEmployee(values,id){
+ const portal={updateWorkspace(){},benefitsReady:()=>true,identity:{admin:true},loadReceipts(){},employeeByName:n=>rows.find(e=>e.full_name===n),async issueReceipt(p){issued.push(p);},async saveEmployee(values,id){
   if(rows.some(r=>r.full_name===values.full_name&&r.id!==id))throw new Error('Nome duplicado no servidor.');
   const record={...values,id:id||String(rows.length+1),active:true},index=rows.findIndex(r=>r.id===id);
   if(index>=0)rows[index]=record;else rows.push(record);context.newRows=rows;vm.runInContext('replaceEmployees(newRows)',context);return record;

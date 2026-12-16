@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import './portal.css';
+import { createWorkspace } from './workspace.js';
 import { createExternalDocuments } from './external-documents.js';
+import { createBenefitData } from './benefit-data.js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -16,6 +18,16 @@ let identity = null, employees = [], relocations = [], receipts = [], activeRece
 let historyMode='sent', calendarMonth=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7), selectedDay=null;
 let receiptRequest = 0, sessionVersion = 0, legacy = [], submitting = false;
 const externalDocuments=createExternalDocuments({db,apiJson,getIdentity:()=>identity,getEmployees:()=>employees});
+const benefitData=createBenefitData({apiJson,getIdentity:()=>identity,getEmployees:()=>employees,refreshEmployees});
+const workspace=createWorkspace({db,getEmployees:()=>employees,getIdentity:()=>identity,openHistory,openReceipt});
+function openHistory(status,day=null) {
+    historyMode=status==='draft'?'draft':'sent';
+    selectedDay=day;
+    calendarMonth=day?.slice(0,7)||new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
+    $('receipt-filters').reset();
+    $('receipt-filter-status').value=historyMode==='draft'?'':status;
+    window.showView('receipts');
+}
 function message(id,text,error=false) { const el=$(id); el.textContent=text; el.classList.toggle('hidden',!text); el.classList.toggle('error',error); }
 function requireAdmin() { if(!identity?.admin) throw new Error('Acesso exclusivo da administração.'); }
 async function api(path, options={}) {
@@ -71,7 +83,13 @@ async function init() {
     } catch(e) { identity=null; window.showView('login'); message('login-error',e.message,true); }
 }
 function clearSession() {
+    benefitData.clear();
+    $('admin-search-input').value='';
+    $('busca-colaborador').value='';
+    $('nome').value='';
+    window.preencherCPF();
     externalDocuments.clear();
+    historyMode='sent';selectedDay=null;
     ++sessionVersion; ++receiptRequest; identity=null; employees=[]; relocations=[]; receipts=[]; pendingReceipt=null; pendingImport=null;
     window.replaceEmployees([]); window.replaceRelocations?.([]); $('portal-list').replaceChildren();
     closeReceipt();
@@ -115,7 +133,9 @@ async function savePassword(event) {
 }
 async function refreshEmployees() {
     requireAdmin();
+    const version=sessionVersion;
     const {data,error}=await db.from('employees').select('*').order('full_name');
+    if(version!==sessionVersion || !identity?.admin)return;
     if(error) throw new Error('Não foi possível carregar os colaboradores.');
     employees=data;
     const importSelect=$('import-employee');
@@ -144,18 +164,21 @@ async function saveRelocation(values) {
     requireAdmin();
     const result = await apiJson('relocations', values, 'POST');
     await refreshRelocations();
+    benefitData.invalidateSchedule();
     return result.relocation;
 }
 async function deleteRelocation(id) {
     requireAdmin();
     await apiJson('relocations', { id }, 'DELETE');
     await refreshRelocations();
+    benefitData.invalidateSchedule();
 }
 function employeeByName(name) { return employees.find(e=>e.full_name===name); }
 async function saveEmployee(values,id) {
     requireAdmin();
     const result=await apiJson('employees',{...values,...(id?{id}:{})},id?'PATCH':'POST');
     await refreshEmployees();
+    if(!$('view-data').classList.contains('hidden')) benefitData.load();
     if(result.access_url) showAccess(result.access_url);
     if(result.warning) window.showToast(result.warning);
     return result.employee;
@@ -212,18 +235,18 @@ async function retryReceipt() {
 }
 async function loadReceipts() {
     if(!identity) return;
+    if($('receipt-filter-status').value)historyMode='sent';
     const request=++receiptRequest;
+    delete $('portal-list').dataset.manualMonth;
     $('portal-list').innerHTML='<p class="portal-empty" role="status">Carregando recibos…</p>';
     message('portal-error','');
-    $('receipts-heading').textContent=identity.admin?'Histórico de documentos':'Meus documentos';
-    $('receipts-description').textContent=identity.admin?'Acompanhe os documentos emitidos e as assinaturas da equipe.':'Consulte os documentos de outros meses e assine os recibos pendentes.';
     try {
         let query=db.from('receipts').select('*, receipt_signatures(*), document_categories(name)').order('period',{ascending:false}).order('created_at',{ascending:false});
         query=query.neq('status','deleted');
         if(!identity.admin) query=query.eq('employee_id',identity.employee.id);
         const month=$('receipt-filter-month').value, status=$('receipt-filter-status').value;
         if(month) query=query.eq('period',month+'-01');
-        if(status==='pending') query=query.is('signed_at',null);
+        if(status==='pending') query=query.eq('status','sent').is('signed_at',null);
         if(status==='signed') query=query.not('signed_at','is',null);
         // Fetch in pages: history is never silently limited to Supabase's default 1000 rows.
         let rows=[], offset=0;
@@ -247,22 +270,37 @@ function renderReceipts() {
     let target=$('portal-list');
     if(identity.admin) {
         const tabs=document.createElement('div'); tabs.className='portal-receipt-actions';
-        for(const [value,label] of [['sent','Enviados · calendário'],['draft','Rascunhos']]) { const b=document.createElement('button'); b.className='portal-button'; b.textContent=label; b.onclick=()=>{historyMode=value;renderReceipts();}; tabs.append(b); } target.append(tabs);
+        for(const [value,label] of [['sent','Enviados · calendário'],['draft','Rascunhos']]) { const b=document.createElement('button'); b.className='portal-button'; b.textContent=label; b.setAttribute('aria-pressed',String(value===historyMode)); b.onclick=()=>{historyMode=value;if(value==='draft')$('receipt-filter-status').value='';loadReceipts();}; tabs.append(b); } target.append(tabs);
     }
     const groups=new Map();
     if(identity.admin && historyMode==='sent'){
+      const counts=new Map();
+      for(const r of receipts.filter(r=>r.status==='sent')){
+          const key=new Date(r.sent_at||r.created_at).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+          counts.set(key,(counts.get(key)||0)+1);
+      }
+      if(!counts.has(selectedDay))selectedDay=null;
+      if(!selectedDay && !Array.from(counts.keys()).some(day=>day.startsWith(calendarMonth)) && !target.dataset.manualMonth){
+          calendarMonth=Array.from(counts.keys()).sort().pop()?.slice(0,7)||calendarMonth;
+      }
       const calendar=document.createElement('section');calendar.className='receipt-calendar';
       const nav=document.createElement('div');nav.className='calendar-nav';
-      const month=document.createElement('input');month.type='month';month.value=calendarMonth;month.setAttribute('aria-label','Mês de envio');month.onchange=()=>{if(month.value){calendarMonth=month.value;selectedDay=null;renderReceipts();}};
+      const month=document.createElement('input');month.type='month';month.value=calendarMonth;month.setAttribute('aria-label','Mês de envio');month.onchange=()=>{if(month.value){calendarMonth=month.value;target.dataset.manualMonth='true';selectedDay=null;renderReceipts();}};
       const title=document.createElement('h3');title.textContent='Calendário de envios';nav.append(title,month);calendar.append(nav);
       const grid=document.createElement('div');grid.className='calendar-grid';
       for(const label of ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']){const el=document.createElement('strong');el.textContent=label;grid.append(el);}
       const [year,m]=calendarMonth.split('-').map(Number);const first=new Date(year,m-1,1).getDay();
       for(let i=0;i<first;i++)grid.append(document.createElement('span'));
-      for(let d=1;d<=new Date(year,m,0).getDate();d++){const key=calendarMonth+'-'+String(d).padStart(2,'0');const count=receipts.filter(r=>r.status==='sent' && new Date(r.sent_at||r.created_at).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})===key).length;const b=document.createElement('button');b.disabled=count===0;b.className='calendar-cell'+(selectedDay===key?' selected':'');b.textContent=d+(count?' · '+count:'');b.setAttribute('aria-label',key+': '+count+' recibos');b.setAttribute('aria-pressed',String(selectedDay===key));b.onclick=()=>{selectedDay=key;renderReceipts();};grid.append(b);}
+      for(let d=1;d<=new Date(year,m,0).getDate();d++){const key=calendarMonth+'-'+String(d).padStart(2,'0');const count=counts.get(key)||0;const b=document.createElement('button');b.disabled=count===0;b.className='calendar-cell'+(selectedDay===key?' selected':'');b.textContent=d+(count?' · '+count:'');b.setAttribute('aria-label',key+': '+count+' recibos');b.setAttribute('aria-pressed',String(selectedDay===key));b.onclick=()=>{selectedDay=key;renderReceipts();};grid.append(b);}
       calendar.append(grid);const hint=document.createElement('p');hint.textContent=selectedDay?'Envios de '+selectedDay.split('-').reverse().join('/'):'Selecione um dia para consultar os recibos enviados.';calendar.append(hint);target.append(calendar);
     }
 
+    if(!receipts.length || (identity.admin && historyMode==='draft' && !receipts.some(r=>r.status==='draft'))){
+        const empty=document.createElement('p');
+        empty.className='portal-empty';
+        empty.textContent=identity.admin && historyMode==='draft'?'Nenhum rascunho encontrado.':'Nenhum documento encontrado.';
+        target.append(empty);
+    }
     for(const r of receipts.filter(r=>!identity.admin || ((r.status||'sent')===historyMode && (historyMode==='draft' || (selectedDay && new Date(r.sent_at||r.created_at).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})===selectedDay))))) {
         if(identity.admin){const day=historyMode==='draft'?'Rascunhos em espera':new Date(r.sent_at||r.created_at).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});if(!groups.has(day)){const group=document.createElement('details');group.className='portal-day';group.open=true;const title=document.createElement('summary');title.textContent=day;group.append(title);target.append(group);groups.set(day,group);} }
 
@@ -362,9 +400,16 @@ function migratePerson() {
 }
 window.Portal={init,login,logout,route,refreshEmployees,refreshRelocations,employeeByName,saveEmployee,saveRelocation,deleteRelocation,setActive,accessLink,copyAccess,issueReceipt,retryReceipt,loadReceipts,closeReceipt,
     loadExternalDocuments:()=>externalDocuments.load(),
+    loadBenefitData:id=>benefitData.load(id),
+    updateWorkspace(view){
+        workspace.update(view);
+        if(view==='benefits')benefitData.syncReceipt();
+    },
+    syncBenefits:benefitData.syncReceipt, benefitsReady:benefitData.ready,
     get identity(){return identity;},get employees(){return employees;},get relocations(){return relocations;},get pendingReceipt(){return pendingReceipt;},get configured(){return configured;}};
 document.addEventListener('DOMContentLoaded',()=>{
     externalDocuments.bind();
+    for(const id of ['nome','competencia-recibo']) $(id).addEventListener('change',()=>benefitData.syncReceipt());
     $('password-form').addEventListener('submit',savePassword);
     $('signature-form').addEventListener('submit',signReceipt);
     $('import-form').addEventListener('submit',importReceipt);

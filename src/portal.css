@@ -135,3 +135,27 @@ body .calendar-nav{flex-wrap:wrap}body .calendar-nav input[type=month]{width:240
 .modal-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#4a6028;margin-bottom:12px}
 .other-benefit-row{display:grid;grid-template-columns:1fr 140px auto;gap:8px;align-items:center}
 @media(max-width:640px){.other-benefit-row{grid-template-columns:1fr 1fr auto}}
+.receipt-type-picker {max-width:900px;margin:0 auto 24px;display:flex;align-items:center;gap:18px;background:white;border:1px solid #dce5e1;border-radius:12px;padding:20px}
+.receipt-type-picker label {font-weight:700}
+.receipt-type-picker select {padding:12px;flex:1;min-width:0}
+.data-panel {background:#fff;border:1px solid #dce5e1;border-radius:14px;padding:24px;margin:20px 0;min-width:0}
+.data-panel h2 {font-size:18px;font-weight:700;margin:12px 0}
+.data-panel p {font-size:13px;color:#52635a;margin:12px 0}
+.data-grid {display:flex;gap:18px;align-items:end;flex-wrap:wrap}
+.data-grid label {flex:1;min-width:180px}
+.data-panel label {display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600}
+.data-panel input:not([type=checkbox]),.data-panel select,.data-panel textarea {padding:11px;border:1px solid #cbdad1;border-radius:8px;background:white;color:#173d2c;min-width:0;width:100%;font:inherit}
+.data-panel input:focus,.data-panel select:focus,.data-panel textarea:focus {outline:2px solid #168459;outline-offset:2px}
+.data-week {display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.data-week label {flex-direction:row;align-items:center}
+.data-rule {display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:14px;align-items:end;margin:18px 0}
+.data-calendar {border-top:1px solid #dce5e1;margin-top:24px;padding-top:20px}
+.data-calendar summary {cursor:pointer;font-weight:700}
+.data-calendar a {text-decoration:underline;color:#126a48}
+.data-calendar button {margin-top:12px}
+.data-table-scroll {overflow:auto}
+.data-panel table {border-collapse:collapse;width:100%;font-size:13px}
+.data-panel td,.data-panel th {padding:12px;text-align:left;border-bottom:1px solid #dce5e1;white-space:nowrap}
+.data-panel .data-total {font-weight:800;font-size:20px;color:#0b3039}
+.data-panel ul {padding:18px;line-height:1.8;font-size:13px}
+@media(max-width:700px){.data-rule{grid-template-columns:1fr}.receipt-type-picker{flex-direction:column;align-items:stretch}.data-panel{padding:18px}}

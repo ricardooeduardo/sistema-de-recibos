@@ -258,59 +258,63 @@
 
     <!-- MAIN NAVIGATION BAR -->
     <nav id="navbar" class="app-sidebar hidden" aria-label="Navegação principal">
- <button class="brand" onclick="showView('home')"><span><strong>Rocha Cerqueira</strong><small>SOCIEDADE DE ADVOGADOS</small></span></button>
- <div class="sidebar-caption">ÁREA DE GESTÃO</div>
- <div id="nav-actions" class="sidebar-links">
- <button data-view="receipts" onclick="showView('receipts')"><span>Histórico de documentos</span></button>
- <button data-admin-only data-view="documents" onclick="showView('documents')"><span>Documentos externos</span></button>
- <button data-admin-only data-view="home" onclick="showView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg><span>Visão geral</span></button>
- <button data-admin-only data-view="participation" onclick="showView('participation')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Participação nos lucros</span></button>
- <button data-admin-only data-view="benefits" onclick="showView('benefits')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM8 12l3 3 5-6"/></svg><span>Benefícios</span></button>
- <button id="nav-btn-admin" data-admin-only data-view="admin" onclick="showView('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M16 3a4 4 0 010 8M22 21v-2a4 4 0 00-3-3.87M13 7a4 4 0 11-8 0 4 4 0 018 0"/></svg><span>Colaboradores</span></button>
- </div>
- <div class="sidebar-bottom"><div class="workspace-label"><div><strong id="portal-account-name">Gestão de recibos</strong></div></div><button class="logout-button" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H5v14h4M9 12h12M17 8l4 4-4 4"/></svg> Sair da conta</button></div>
- </nav>
+        <button class="brand" onclick="showView('home')"><img src="/rocha-cerqueira.png" alt="Rocha Cerqueira Sociedade de Advogados"></button>
+        <button id="menu-toggle" aria-controls="nav-actions" aria-expanded="false" aria-label="Menu de navegação" data-icon="menu"></button>
+        <div id="nav-actions" class="sidebar-links">
+            <button data-admin-only data-view="home" data-icon="grid" onclick="showView('home')">Visão geral</button>
+            <span class="nav-group">Documentos</span>
+            <button data-admin-only data-view="create-receipt" data-icon="receipt" onclick="showView('create-receipt')">Recibos</button>
+            <button data-admin-only data-view="documents" data-icon="upload" onclick="showView('documents')">Documentos externos</button>
+            <button data-view="receipts" data-icon="history" onclick="showView('receipts')"><span id="history-link">Histórico</span></button>
+            <span class="nav-group" data-admin-only>Equipe</span>
+            <button id="nav-btn-admin" data-admin-only data-view="admin" data-icon="users" onclick="showView('admin')">Colaboradores</button>
+            <button data-admin-only data-view="data" data-icon="data" onclick="showView('data')">Dados</button>
+            <button class="logout-button" data-icon="logout" onclick="logout()">Sair da conta</button>
+        </div>
+    </nav>
 
     <!-- MAIN CONTAINER -->
     <main class="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8 relative z-10 flex-grow">
 
-        <!-- LOGIN VIEW -->
+        <header id="workspace-head">
+            <div><h1 id="workspace-title"></h1><p id="workspace-day"></p></div>
+            <form id="team-search" data-admin-only role="search" data-icon="search">
+                <input type="search" placeholder="Buscar colaborador" aria-label="Buscar colaborador" required>
+            </form>
+            <div class="account"><span id="account-avatar"></span><div><strong id="portal-account-name"></strong><small id="account-role"></small></div></div>
+        </header>
+
         <div id="view-login" class="min-h-[75vh] flex items-center justify-center py-8 animate-fade-in">
             <div class="glass-card-light w-full max-w-md p-8 sm:p-10 rounded-3xl shadow-xl relative overflow-hidden bg-white">
-                <!-- Top Accent Line -->
-                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-500"></div>
-
                 <div class="text-center mb-8">
-                    <div class="w-20 h-20 bg-gradient-to-br from-blue-900 via-blue-700 to-blue-600 rounded-3xl flex items-center justify-center text-white font-black text-3xl mx-auto mb-4 shadow-xl shadow-blue-700/20">
-                        RC
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Bem-vindo de volta</h2>
-                    <p class="text-slate-500 mt-1 text-xs sm:text-sm font-medium">Entre com sua conta para acessar o portal de gestão.</p>
+                    <img class="login-logo" src="/rocha-cerqueira.png" alt="Rocha Cerqueira Sociedade de Advogados">
+                    <h2>Portal de recibos</h2>
+                    <p>Acesse sua conta com o e-mail cadastrado.</p>
                 </div>
 
                 <p id="portal-configuration" class="portal-message hidden" role="status"></p>
                 <form onsubmit="event.preventDefault(); login();" class="space-y-5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">E-mail Corporativo</label>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">E-mail</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
                                 </svg>
                             </div>
-                            <input type="email" id="login-email" required class="w-full input-light rounded-xl pl-11 pr-4 py-3.5 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 outline-none" placeholder="seu.email@empresa.com.br" autocomplete="username">
+                            <input type="email" id="login-email" aria-label="E-mail" required class="w-full input-light rounded-xl pl-11 pr-4 py-3.5 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 outline-none" placeholder="seu.email@empresa.com.br" autocomplete="username">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Senha de Acesso</label>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Senha</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                                 </svg>
                             </div>
-                            <input type="password" id="login-password" autocomplete="current-password" required class="w-full input-light rounded-xl pl-11 pr-11 py-3.5 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 outline-none" placeholder="••••••••">
+                            <input type="password" id="login-password" aria-label="Senha" autocomplete="current-password" required class="w-full input-light rounded-xl pl-11 pr-11 py-3.5 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 outline-none" placeholder="••••••••">
                             <button type="button" onclick="togglePassword()" aria-label="Mostrar ou ocultar senha" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -321,7 +325,7 @@
                     </div>
 
                     <button id="login-submit" type="submit" class="w-full btn-blue font-extrabold rounded-xl py-4 text-base flex items-center justify-center gap-2 mt-4 cursor-pointer">
-                        <span>Entrar no Sistema</span>
+                        <span>Entrar</span>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                         </svg>
@@ -333,78 +337,17 @@
             </div>
         </div>
 
-        <!-- HOME VIEW (Dashboard Modules) -->
-        <div id="view-home" class="py-8 hidden animate-fade-in">
-
- <header class="page-heading home-heading"><div><h1>Seu trabalho, mais organizado.</h1></div></header>
- 
- <div class="module-grid">
- <button class="module-card" onclick="showView('participation')"><span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"/></svg></span><span class="module-number">01</span><h3>Participação nos lucros</h3><p>Adiantamentos, retiradas fixas, pró-labore e pagamentos extras.</p><span class="module-card-action">Preparar recibo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
- <button class="module-card" onclick="showView('benefits')"><span class="module-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3zM8 12l3 3 5-6"/></svg></span><span class="module-number">02</span><h3>Benefícios</h3><p>Vale-transporte, alimentação, home office e outros auxílios.</p><span class="module-card-action">Lançar benefícios <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
- <button id="home-admin-banner" class="module-card" onclick="showView('admin')"><span class="module-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M16 3a4 4 0 010 8M22 21v-2a4 4 0 00-3-3.87M13 7a4 4 0 11-8 0 4 4 0 018 0"/></svg></span><span class="module-number">03</span><h3>Colaboradores</h3><p>Consulte e atualize nomes, CPFs, cargos e vínculos da equipe.</p><span class="module-card-action">Gerenciar equipe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
- </div>
- 
- </div>
-
-        <!-- ADMIN VIEW (/admin) -->
+        <section id="view-home" class="hidden" aria-label="Visão geral"></section>
         <div id="view-admin" class="hidden animate-fade-in py-6">
             <div class="max-w-6xl mx-auto space-y-6">
-                <!-- Admin Header Banner -->
-                <div class="admin-page-heading glass-card-light rounded-3xl p-6 sm:p-8 bg-slate-900 text-white relative overflow-hidden shadow-xl border border-slate-800">
-                    <div class="absolute top-0 right-0 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
-                    
-                    <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div>
-                            <div class="flex items-center gap-2 mb-3">
-                                <button onclick="showView('home')" class="text-xs font-bold text-slate-400 hover:text-white transition-colors flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                                    </svg>
-                                    Início
-                                </button>
-                                <span class="text-slate-600 text-xs">•</span>
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">
-                                    GESTÃO DA EQUIPE
-                                </span>
-                            </div>
-                            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
-                                Colaboradores
-                            </h1>
-                            <p class="text-slate-400 text-xs sm:text-sm mt-1.5 font-medium max-w-2xl">
-                                Adicione, edite ou exclua colaboradores e CPFs. As alterações afetam imediatamente a emissão de recibos.
-                            </p>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-3">
-                            <button type="button" onclick="openRelocationModal()" class="portal-button font-extrabold rounded-2xl px-4 py-3 text-xs flex items-center gap-2 cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                                <span>Realocar Colaborador</span>
-                            </button>
-                            <button onclick="openAddColaboradorModal()" class="btn-blue font-extrabold rounded-2xl px-5 py-3.5 text-sm flex items-center gap-2 shadow-lg cursor-pointer">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
-                                </svg>
-                                <span>Novo Colaborador</span>
-                            </button>
-                        </div>
+                <div class="team-heading">
+                    <div class="admin-subtabs" role="tablist" aria-label="Visões de colaboradores">
+                        <button id="admin-tab-team" type="button" role="tab" aria-selected="true" onclick="setAdminTab('team')" class="admin-subtab is-active">Equipe <span id="admin-tab-team-count" class="admin-subtab-badge">0</span></button>
+                        <button id="admin-tab-location" type="button" role="tab" aria-selected="false" onclick="setAdminTab('location')" class="admin-subtab">Localização <span id="admin-tab-relocation-count" class="admin-subtab-badge">0</span></button>
                     </div>
+                    <button onclick="openRelocationModal()" class="portal-button" data-icon="pin">Realocar</button>
+                    <button onclick="openAddColaboradorModal()" class="portal-button primary" data-icon="plus">Novo colaborador</button>
                 </div>
-
-                <!-- Sub-navigation inside Colaboradores -->
-                <div class="admin-subtabs" role="tablist" aria-label="Visões de colaboradores">
-                    <button id="admin-tab-team" type="button" role="tab" aria-selected="true" onclick="setAdminTab('team')" class="admin-subtab is-active">
-                        <span>Equipe &amp; Benefícios</span>
-                        <span id="admin-tab-team-count" class="admin-subtab-badge">0</span>
-                    </button>
-                    <button id="admin-tab-location" type="button" role="tab" aria-selected="false" onclick="setAdminTab('location')" class="admin-subtab">
-                        <span>Central de Localização &amp; Realocações</span>
-                        <span id="admin-tab-relocation-count" class="admin-subtab-badge">0</span>
-                    </button>
-                </div>
-
                 <!-- Quick Stats Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="glass-card-light p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
@@ -435,9 +378,9 @@
 
                     <div class="glass-card-light p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-center justify-between">
                         <div>
-                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Benefícios Mensais</p>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Valores mensais fixos</p>
                             <h3 id="stat-benefits-total" class="text-2xl font-black text-emerald-700 mt-1">R$ 0,00</h3>
-                            <p id="stat-benefits-detail" class="text-[11px] text-slate-500 mt-1">VR, VT, Bolsa Auxílio e outros</p>
+                            <p id="stat-benefits-detail" class="text-[11px] text-slate-500 mt-1">Sem valores por dia de trabalho</p>
                         </div>
                         <div class="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center font-bold">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -450,9 +393,6 @@
                 <!-- PANEL 1: TEAM & BENEFITS -->
                 <div id="admin-panel-team" class="space-y-6">
                     <label class="text-sm text-slate-600"><input id="show-inactive" type="checkbox"> Mostrar também colaboradores inativos</label>
-                    <details class="portal-import"><summary>Migrar cadastros da versão anterior</summary><p>Os cadastros antigos precisam de e-mail para criar o acesso individual. Os dados originais serão mantidos.</p>
-                    <button type="button" class="portal-button" id="legacy-local">Ler cadastros deste navegador</button><label>Ou selecione o backup JSON<input id="legacy-file" type="file" accept="application/json,.json"></label>
-                    <p id="legacy-message" class="portal-message hidden" role="status"></p><select id="legacy-person" class="input-light"><option value="">Selecione um cadastro…</option></select><button type="button" id="legacy-import" class="portal-button">Completar cadastro</button></details>
 
                     <!-- Table Card -->
                     <div class="glass-card-light rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
@@ -491,7 +431,7 @@
                                         <th class="py-3.5 px-5">Colaborador</th>
                                         <th class="py-3.5 px-4">Regime &amp; Dias</th>
                                         <th class="py-3.5 px-4">Cidade &amp; Escritório</th>
-                                        <th class="py-3.5 px-4">Benefícios Mensais</th>
+                                        <th class="py-3.5 px-4">Benefícios</th>
                                         <th class="py-3.5 px-5 text-right">Ações</th>
                                     </tr>
                                 </thead>
@@ -512,6 +452,9 @@
                             <p class="text-xs text-slate-500 mt-1">Tente ajustar o termo de busca ou cadastre um novo colaborador.</p>
                         </div>
                     </div>
+                    <details class="portal-import"><summary>Migrar cadastros da versão anterior</summary><p>Os cadastros antigos precisam de e-mail para criar o acesso individual. Os dados originais serão mantidos.</p>
+                    <button type="button" class="portal-button" id="legacy-local">Ler cadastros deste navegador</button><label>Ou selecione o backup JSON<input id="legacy-file" type="file" accept="application/json,.json"></label>
+                    <p id="legacy-message" class="portal-message hidden" role="status"></p><select id="legacy-person" class="input-light"><option value="">Selecione um cadastro…</option></select><button type="button" id="legacy-import" class="portal-button">Completar cadastro</button></details>
                 </div>
 
                 <!-- PANEL 2: LOCATION HUB & RELOCATIONS -->
@@ -626,20 +569,21 @@
             <label for="confirm-password">Confirme a senha</label><input class="input-light" id="confirm-password" type="password" autocomplete="new-password" minlength="6" required>
             <p id="password-error" role="alert" class="portal-message error hidden"></p><button class="portal-button primary" id="password-submit">Salvar senha e acessar</button></form>
         </section>
+        <section id="view-data" class="hidden"><div id="benefit-data-root"></div></section>
         <section id="view-documents" class="hidden">
-            <header class="page-heading"><div><span class="external-badge">DOCUMENTOS EXTERNOS</span><h1>Cadastrar documentos</h1><p>Anexe os arquivos, vincule cada um ao colaborador e cadastre para enviar à assinatura.</p></div></header>
+
             <div class="external-controls">
                 <label>Categoria do lote<select id="external-category" class="input-light"><option value="">Selecione…</option></select><small>Aplicada aos arquivos novos e, ao alterar, aos arquivos ainda não enviados.</small></label>
                 <div><label for="external-new-category">Nova categoria</label><div class="external-category-create"><input id="external-new-category" class="input-light" maxlength="80" placeholder="Nome da categoria"><button id="external-add-category" type="button" class="portal-button">Cadastrar categoria</button></div></div>
             </div>
-            <label id="external-dropzone" class="external-dropzone" for="external-files"><strong>Arraste seus documentos aqui</strong><span>ou selecione vários arquivos de uma vez</span><input id="external-files" type="file" accept=".pdf,application/pdf" multiple><small>PDF · até 3 MB por arquivo · até 50 arquivos por lote</small></label>
+            <label data-icon="upload" id="external-dropzone" class="external-dropzone" for="external-files"><strong>Arraste seus documentos aqui</strong><span>ou selecione vários arquivos de uma vez</span><input id="external-files" type="file" accept=".pdf,application/pdf" multiple><small>PDF · até 3 MB por arquivo · até 50 arquivos por lote</small></label>
             <div class="external-actions"><p id="external-count" role="status">Nenhum documento selecionado</p><button id="external-clear" type="button" class="portal-button" disabled>Limpar lista</button><button id="external-send" type="button" class="portal-button primary" disabled>Cadastrar e enviar para assinatura</button></div>
             <p id="external-message" class="portal-message" role="status"></p>
             <div id="external-queue" class="external-queue"></div>
         </section>
         <section id="view-receipts" class="hidden">
-            <header class="page-heading"><div><span class="eyebrow">PORTAL DO COLABORADOR</span><h1 id="receipts-heading">Meus recibos</h1><p id="receipts-description">Histórico e documentos pendentes de assinatura.</p></div></header>
-            <div class="portal-stats"><div>Recibos encontrados<strong id="receipts-total">0</strong></div><div>Pendentes<strong id="receipts-pending">0</strong></div><div>Assinados<strong id="receipts-signed">0</strong></div></div>
+
+            <div class="portal-stats"><div data-icon="receipt">Documentos<strong id="receipts-total">0</strong></div><div data-icon="clock">Pendentes<strong id="receipts-pending">0</strong></div><div data-icon="check">Assinados<strong id="receipts-signed">0</strong></div></div>
             <form id="receipt-filters" class="portal-toolbar"><label>Mês de referência<input class="input-light" id="receipt-filter-month" type="month"></label>
             <label>Situação<select id="receipt-filter-status" class="input-light"><option value="">Todos</option><option value="pending">Pendentes</option><option value="signed">Assinados</option></select></label>
             <label data-admin-only>Colaborador<input id="receipt-filter-name" class="input-light" type="search" placeholder="Buscar por nome"></label><button type="submit">Atualizar histórico</button></form>
@@ -656,27 +600,8 @@
         </section>
         <!-- MODULE INTERFACE WRAPPER -->
         <div id="module-container" class="hidden animate-fade-in">
+            <div class="receipt-type-picker"><label for="receipt-type-select">Tipo de recibo</label><select id="receipt-type-select" class="input-light" onchange="showView(this.value)"><option value="participation">Participação nos lucros</option><option value="benefits">Benefícios</option></select></div>
             <div class="max-w-4xl mx-auto glass-card-light rounded-3xl overflow-hidden shadow-xl bg-white border border-slate-200/90">
-
-                <!-- Module Dynamic Header -->
-                <div id="module-header" class="px-8 py-8 bg-slate-900 text-white relative overflow-hidden">
-                    <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2 mb-2">
-                                <button onclick="showView('home')" class="text-xs font-bold text-slate-300 hover:text-white transition-colors flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                                    </svg>
-                                    Início
-                                </button>
-                                <span class="text-slate-600 text-xs">•</span>
-                                <span id="module-badge" class="text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2.5 py-0.5 rounded-full">Ativo</span>
-                            </div>
-                            <h2 id="view-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Título do Módulo</h2>
-                            <p class="text-slate-400 text-xs sm:text-sm mt-1 font-medium">Preencha os valores desejados para gerar o demonstrativo em formato PDF.</p>
-                        </div>
-                    </div>
-                </div>
 
                 <div class="form-progress"><span><b>01</b> Colaborador</span><i></i><span><b>02</b> Data e lançamentos</span><i></i><span><b>03</b> Emissão do PDF</span></div>
 <!-- Form Content Body -->
@@ -1156,7 +1081,8 @@
 
                 <!-- Section 3: Benefits (VR, VT, Bolsa Auxilio & others) -->
                 <div class="modal-section space-y-3">
-                    <div class="modal-section-title">3. Benefícios &amp; auxílios mensais</div>
+                    <div class="modal-section-title">3. Benefícios mensais</div>
+                    <p class="text-xs mb-3">Para valores por dia, use a aba Dados. As regras salvas lá têm prioridade sobre estes valores mensais.</p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label for="form-colaborador-vr" class="block text-xs font-bold text-slate-700 mb-1.5">VR - Vale Refeição (R$)</label>
@@ -1412,7 +1338,7 @@
         };
 
         /* CORE VIEW LOGIC */
-        function showView(viewId) {
+        function showView(viewId, employeeId) {
             const sessionActive = Boolean(window.Portal?.identity);
             const role = window.Portal?.identity?.admin ? 'admin' : 'employee';
             if (sessionActive && role !== 'admin' && !['receipts','password','login'].includes(viewId)) viewId = 'receipts';
@@ -1423,6 +1349,7 @@
 
             document.getElementById('view-receipts').classList.add('hidden');
             document.getElementById('view-documents').classList.add('hidden');
+            document.getElementById('view-data').classList.add('hidden');
             document.getElementById('view-password').classList.add('hidden');
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('view-home').classList.add('hidden');
@@ -1433,13 +1360,9 @@
             document.getElementById('interface-participation').classList.add('hidden');
             document.getElementById('interface-benefits').classList.add('hidden');
 
-            const navAdminBtn = document.getElementById('nav-btn-admin');
-            const homeAdminBanner = document.getElementById('home-admin-banner');
-
             document.querySelectorAll('[data-admin-only]').forEach(el => el.classList.toggle('hidden', role !== 'admin'));
-            if (navAdminBtn) navAdminBtn.classList.toggle('hidden', role !== 'admin');
-            if (homeAdminBanner) homeAdminBanner.classList.toggle('hidden', role !== 'admin');
-
+            if (viewId === 'create-receipt') viewId = document.getElementById('receipt-type-select').value || 'participation';
+            if (['participation','benefits'].includes(viewId)) document.getElementById('receipt-type-select').value=viewId;
             if (viewId === 'login') {
                 document.getElementById('view-login').classList.remove('hidden');
             } else if (viewId === 'password') {
@@ -1453,6 +1376,10 @@
                 document.getElementById('navbar').classList.remove('hidden');
                 document.getElementById('view-documents').classList.remove('hidden');
                 window.Portal.loadExternalDocuments();
+            } else if (viewId === 'data') {
+                document.getElementById('navbar').classList.remove('hidden');
+                document.getElementById('view-data').classList.remove('hidden');
+                window.Portal.loadBenefitData(employeeId);
             } else if (viewId === 'home') {
                 document.getElementById('navbar').classList.remove('hidden');
                 document.getElementById('view-home').classList.remove('hidden');
@@ -1469,27 +1396,20 @@
 
                 if (viewId === 'participation') {
                     currentModule = 'participation';
-                    document.getElementById('view-title').innerText = 'Recibo de Participação nos Lucros';
-                    document.getElementById('module-badge').innerText = 'Módulo Lucros';
-                    document.getElementById('module-badge').className = 'text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2.5 py-0.5 rounded-full';
                     document.getElementById('interface-participation').classList.remove('hidden');
-                    document.getElementById('module-header').className = 'px-8 py-8 bg-slate-900 text-white relative overflow-hidden';
                     btnGen.className = 'w-full sm:w-auto flex-1 max-w-md btn-blue rounded-2xl py-4 px-6 font-extrabold text-base flex items-center justify-center gap-3 cursor-pointer';
                 } else if (viewId === 'benefits') {
                     currentModule = 'benefits';
-                    document.getElementById('view-title').innerText = 'Controle de Benefícios Corporativos';
-                    document.getElementById('module-badge').innerText = 'Módulo Benefícios';
-                    document.getElementById('module-badge').className = 'text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full';
                     document.getElementById('interface-benefits').classList.remove('hidden');
-                    document.getElementById('module-header').className = 'px-8 py-8 bg-slate-900 text-white relative overflow-hidden';
                     btnGen.className = 'w-full sm:w-auto flex-1 max-w-md btn-emerald rounded-2xl py-4 px-6 font-extrabold text-base flex items-center justify-center gap-3 cursor-pointer';
                 }
             }
-            if (sessionActive && role === 'admin' && ['home','admin','benefits','participation','documents'].includes(viewId) && window.location.pathname === '/recibos') window.history.pushState({}, '', '/');
+            if (sessionActive && role === 'admin' && ['home','admin','benefits','participation','documents','data'].includes(viewId) && window.location.pathname === '/recibos') window.history.pushState({}, '', '/');
             document.body.classList.toggle('session-active', !['login','password'].includes(viewId));
+            window.Portal.updateWorkspace(viewId);
             window.scrollTo({ top: 0, behavior: 'instant' });
             document.querySelectorAll('[data-view]').forEach(button => {
-                const active = button.dataset.view === viewId;
+                const active = button.dataset.view === (['participation','benefits'].includes(viewId)?'create-receipt':viewId);
                 button.classList.toggle('is-active', active);
                 if (active) button.setAttribute('aria-current', 'page');
                 else button.removeAttribute('aria-current');
@@ -1750,6 +1670,7 @@
                 if (base_office) localStorage.setItem('rc_office_options', JSON.stringify([...new Set([...getOfficeOptions(), base_office])]));
                 if (selected === origNome) document.getElementById('nome').value = newNome;
                 preencherCPF(); closeColaboradorModal();
+                window.Portal.syncBenefits?.();
                 showToast(origNome ? 'Colaborador atualizado.' : 'Colaborador e acesso individual criados.');
             } catch (error) { collaboratorError(error.message); }
             finally { savingEmployee = false; button.disabled = false; }
@@ -1810,7 +1731,9 @@
                 if (person?.work_regime === 'presencial') presencialCount++;
                 else if (person?.work_regime === 'hibrido') hibridoCount++;
                 else if (person?.work_regime === 'remoto') remotoCount++;
-                totalBenefitsCents += employeeTotalBenefitsCents(person);
+                totalBenefitsCents += person?.benefit_settings
+                    ? person.benefit_settings.rules.filter(r=>r.basis==='monthly').reduce((sum,r)=>sum+r.amount_cents,0)
+                    : employeeTotalBenefitsCents(person);
             });
 
             if (document.getElementById('stat-total-colaboradores')) {
@@ -1919,6 +1842,24 @@
                             </div>
                         </td>
                     `;
+                    if (person?.active) {
+                        const benefits = tr.children[3];
+                        if (person.benefit_settings) {
+                            benefits.replaceChildren();
+                            for (const rule of person.benefit_settings.rules.filter(r=>r.amount_cents)) {
+                                const label = document.createElement('div');
+                                label.className='rule-summary';
+                                const unit={monthly:'mês',home:'dia remoto',office:'dia presencial',work:'dia trabalhado'}[rule.basis];
+                                label.textContent=rule.name+' · '+formatCentsBRL(rule.amount_cents)+'/'+unit;
+                                benefits.append(label);
+                            }
+                        }
+                        const editRules=document.createElement('button');
+                        editRules.className='edit-rules';
+                        editRules.textContent=person.benefit_settings?.needs_review?'Revisar escala':'Dados e lançamentos';
+                        editRules.onclick=()=>showView('data',person.id);
+                        benefits.append(editRules);
+                    }
                     tr.querySelector('[data-action="edit"]').addEventListener('click', () => openEditColaboradorModal(nome));
                     tr.querySelector('[data-action="relocate"]').addEventListener('click', () => openRelocationModal(person?.id));
                     tr.querySelector('[data-action="delete"]').addEventListener('click', () => confirmDeleteColaborador(nome));
@@ -1951,6 +1892,11 @@
                 };
             }
             const weekday = getWeekdayCode(dateStr);
+            const schedule = person.benefit_settings;
+            if (schedule && !schedule.needs_review) {
+                if (!schedule.work_weekdays.includes(weekday)) return { location: 'Folga', relocated: false };
+                return { location: schedule.office_weekdays.includes(weekday) ? person.base_office || schedule.city : 'Home Office', relocated: false };
+            }
             const isWeekend = weekday === 'sab' || weekday === 'dom';
             const weekdays = Array.isArray(person.office_weekdays) ? person.office_weekdays : [];
             if (person.work_regime === 'remoto') {
@@ -2317,12 +2263,16 @@
                 if (person?.home_city) metaParts.push(`Mora em ${person.home_city}`);
                 if (person?.base_office) metaParts.push(`Escritório: ${person.base_office}`);
                 const benefitsTotal = employeeTotalBenefitsCents(person);
-                if (benefitsTotal > 0) metaParts.push(`Benefícios cadastrados: ${formatCentsBRL(benefitsTotal)}`);
+                if (person?.benefit_settings) metaParts.push("Benefícios por escala");
+                else if (benefitsTotal > 0) metaParts.push(`Benefícios cadastrados: ${formatCentsBRL(benefitsTotal)}`);
                 if (metaEl) {
                     metaEl.textContent = metaParts.join(' · ');
                     metaEl.classList.toggle('hidden', metaParts.length === 0);
                 }
-                if (loadBtn) loadBtn.classList.toggle('hidden', benefitsTotal <= 0);
+                if (loadBtn) {
+                    loadBtn.classList.toggle('hidden', !person?.benefit_settings && benefitsTotal <= 0);
+                    loadBtn.textContent = person?.benefit_settings ? 'Recalcular lançamentos' : 'Usar valores mensais';
+                }
                 card.classList.remove('hidden');
             } else {
                 document.getElementById('colaborador-card-meta')?.classList.add('hidden');
@@ -2335,6 +2285,7 @@
             const nome = document.getElementById('nome').value;
             const person = getEmployeeByName(nome);
             if (!person) return;
+            if (person.benefit_settings) return window.Portal.syncBenefits(true);
             const items = [];
             if (person.vr_cents > 0) items.push({ label: 'Vale Refeição (VR)', cents: person.vr_cents });
             if (person.vt_cents > 0) items.push({ label: 'Vale Transporte', cents: person.vt_cents });
@@ -2349,7 +2300,7 @@
             if (!tbody) return;
             tbody.replaceChildren();
             items.forEach(item => {
-                addRow('beneficios');
+                addRow('beneficios', false);
                 const row = tbody.lastElementChild;
                 if (!row) return;
                 const select = row.querySelector('select');
@@ -2368,7 +2319,7 @@
             showToast('Benefícios cadastrados preenchidos no recibo!');
         }
 
-        function addRow(type) {
+        function addRow(type, notify = true) {
             const tbody = document.getElementById(`${type}-rows`);
             const tr = document.createElement('tr');
             tr.className = 'group hover:bg-slate-50 transition-colors';
@@ -2425,7 +2376,7 @@
 
             tr.innerHTML = cells + `
                 <td class="p-3 text-center">
-                    <button onclick="this.closest('tr').remove(); calcularTudo(); showToast('Linha removida.');" class="text-slate-300 hover:text-red-600 p-1 rounded-lg hover:bg-red-50 transition-colors">
+                    <button aria-label="Remover linha" onclick="this.closest('tr').remove(); calcularTudo(); showToast('Linha removida.');" class="text-slate-300 hover:text-red-600 p-1 rounded-lg hover:bg-red-50 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
@@ -2433,7 +2384,7 @@
                 </td>
             `;
             tbody.appendChild(tr);
-            showToast("Nova linha adicionada com sucesso!");
+            if (notify) showToast("Nova linha adicionada com sucesso!");
         }
 
         function addAdiantamentoAnterior() {
@@ -2485,6 +2436,7 @@
         let generatingReceipt = false;
         async function generatePDF(action = 'download') {
             if (!window.Portal?.identity?.admin || generatingReceipt) return;
+            if (currentModule === 'benefits' && !window.Portal.benefitsReady()) return showToast('Recalcule os benefícios antes de gerar o documento.');
             if (action !== 'download' && window.Portal.pendingReceipt) {
                 generatingReceipt = true;
                 try { await window.Portal.retryReceipt(); }

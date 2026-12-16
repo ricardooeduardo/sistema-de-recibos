@@ -18,6 +18,13 @@ exports.handler = wrap(async event => {
             return json(200,{employee:check(await db.from('employees').update({active:input.active}).eq('id',id).select().single())});
         }
         const values = employeeInput(input);
+        if (current.benefit_settings && (
+            ['work_regime','home_days','office_days','base_office'].some(k=>current[k]!==values[k]) ||
+            [...current.office_weekdays].sort().join()!==[...values.office_weekdays].sort().join()
+        )) {
+            values.benefit_settings={...current.benefit_settings,needs_review:true};
+            if(current.base_office!==values.base_office)values.benefit_settings.city=values.base_office||'';
+        }
         if (values.email !== current.email) fail('O e-mail de acesso não pode ser alterado neste formulário.');
         return json(200,{employee:check(await db.from('employees').update(values).eq('id',id).select().single())});
     }
